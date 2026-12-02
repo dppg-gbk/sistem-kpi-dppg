@@ -768,8 +768,7 @@ function borangEmel(kad) {
   var g = adaGoogle();
   kad.innerHTML =
     '<h2>Log masuk</h2>' +
-    (g ? '<p class="sub">Log masuk dengan akaun Google anda — tiada kod atau kata laluan.</p>' +
-      '<div id="btn-google" class="btn-google"></div><div class="atau"><span>atau guna kod emel</span></div>'
+    (g ? '<div id="btn-google" class="btn-google"></div><div class="atau"><span>atau guna kod emel</span></div>'
       : '<p class="sub">Masukkan emel anda. Kami akan hantar kod 6 digit ke emel tersebut.</p>') +
     '<form id="f-emel"><div class="medan"><label for="emel">Emel</label>' +
     '<input id="emel" name="emel" type="email" autocomplete="email" required placeholder="nama@gmail.com" value="' + esc(LOGIN.emel) + '"></div>' +
