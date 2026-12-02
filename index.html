@@ -103,6 +103,7 @@
   .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 4px; background: #EEF1F5; color: var(--teks-2); }
   .tag.oren { background: rgba(245,165,36,.18); color: #9A5F00; }
   .tag.navy { background: var(--navy); color: #fff; }
+  .amaran-semak { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
 
   .medan { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
   .medan label { font-size: 12px; font-weight: 600; color: var(--teks-2); }
@@ -198,6 +199,9 @@
   .lm-borang .kad { width: min(420px, 100%); padding: 28px; }
   .lm-borang h2 { margin: 0 0 6px; font-size: 20px; }
   .lm-borang p.sub { margin: 0 0 20px; color: var(--teks-2); font-size: 13px; }
+  .btn-google { min-height: 44px; display: flex; justify-content: center; }
+  .atau { display: flex; align-items: center; gap: 10px; margin: 18px 0; color: var(--teks-2); font-size: 12px; }
+  .atau::before, .atau::after { content: ''; flex: 1; height: 1px; background: var(--garis); }
   .kod-input { letter-spacing: .5em; font-size: 22px !important; text-align: center; font-weight: 700; }
   .cadangan { max-height: 220px; overflow-y: auto; border: 1.5px solid var(--garis); border-radius: 6px; margin-top: 4px; }
   .cadangan button { display: block; width: 100%; text-align: left; border: 0; background: #fff; padding: 9px 12px; cursor: pointer; border-bottom: 1px solid #EEF1F5; }
@@ -488,7 +492,7 @@ function pasangPenyertaan(akar, pemilikId, jemputan, sedia) {
   akar.innerHTML = '<div class="senarai-serta">' + mula.map(function (id) { return barisPenyertaan(id, ada[id]); }).join('') + '</div>' +
     '<select class="tambah-serta"><option value="">+ Tambah entiti yang menyertai…</option>' +
       lain.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.kod + ' — ' + e.nama) + '</option>'; }).join('') + '</select>' +
-    '<span class="bantu">Mata: hadir ' + ((KEADAAN.tetapan || {}).MATA_PESERTA || 2) + ', ' +
+    '<span class="bantu">Mata: hadir (min ' + ((KEADAAN.tetapan || {}).MIN_HADIR_PESERTA || 3) + ' orang) ' + ((KEADAAN.tetapan || {}).MATA_PESERTA || 2) + ', ' +
       jenisSokongan().map(function (j) { return j.nama.toLowerCase() + ' ' + j.mata; }).join(', ') + '. Dikira selepas laporan diluluskan.</span>';
   var pasangBuang = function () {
     $$('[data-buang-serta]', akar).forEach(function (b) { b.onclick = function () { b.closest('.baris-serta').remove(); }; });
@@ -701,6 +705,8 @@ function bukaProfil() {
 function logKeluar() {
   var t = KEADAAN.token;
   buangToken();
+  // Jangan masuk semula secara automatik dengan akaun Google yang sama.
+  try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) {}
   if (t) api('apiLogKeluar', t).catch(function () {});
   paparLogin('emel');
 }
@@ -753,12 +759,20 @@ function paparLogin(mod, data) {
   borangEmel(kad);
 }
 
+// Butang Google hanya di halaman GitHub Pages (GOOGLE_CLIENT_ID disuntik oleh alat/bina.js).
+function adaGoogle() { return typeof GOOGLE_CLIENT_ID !== 'undefined' && !!GOOGLE_CLIENT_ID; }
+
 function borangEmel(kad) {
+  var g = adaGoogle();
   kad.innerHTML =
-    '<h2>Log masuk</h2><p class="sub">Masukkan emel anda. Kami akan hantar kod 6 digit ke emel tersebut.</p>' +
+    '<h2>Log masuk</h2>' +
+    (g ? '<p class="sub">Log masuk dengan akaun Google anda — tiada kod atau kata laluan.</p>' +
+      '<div id="btn-google" class="btn-google"></div><div class="atau"><span>atau guna kod emel</span></div>'
+      : '<p class="sub">Masukkan emel anda. Kami akan hantar kod 6 digit ke emel tersebut.</p>') +
     '<form id="f-emel"><div class="medan"><label for="emel">Emel</label>' +
     '<input id="emel" name="emel" type="email" autocomplete="email" required placeholder="nama@gmail.com" value="' + esc(LOGIN.emel) + '"></div>' +
-    '<button class="butang besar" type="submit">Hantar kod</button></form>';
+    '<button class="butang besar' + (g ? ' garis' : '') + '" type="submit">Hantar kod</button></form>';
+  if (g) pasangButangGoogle($('#btn-google'), kad);
   $('#f-emel').onsubmit = function (ev) {
     ev.preventDefault();
     var b = $('button', ev.target);
@@ -791,15 +805,45 @@ function borangKod(kad) {
     ev.preventDefault();
     var b = $('button', ev.target);
     b.disabled = true;
-    api('apiSahkanKod', LOGIN.emel, $('#kod').value.trim()).then(function (r) {
-      simpanToken(r.token);
-      return api('apiMulaApp', r.token);
-    }).then(function (d) {
-      if (d.status === 'AKTIF') masukAplikasi(d);
-      else if (d.status === 'MENUNGGU') skrinMenunggu(kad);
-      else borangAkses(kad, d);
-    }).catch(function (e) { toast(e.message, 'ralat'); b.disabled = false; });
+    api('apiSahkanKod', LOGIN.emel, $('#kod').value.trim()).then(function (r) { return selepasSahkan(r, kad); })
+      .catch(function (e) { toast(e.message, 'ralat'); b.disabled = false; });
   };
+}
+
+// Selepas kod emel atau Google disahkan: simpan sesi, kemudian ke aplikasi / Minta akses / Menunggu.
+function selepasSahkan(r, kad) {
+  simpanToken(r.token);
+  return api('apiMulaApp', r.token).then(function (d) {
+    if (d.status === 'AKTIF') masukAplikasi(d);
+    else if (d.status === 'MENUNGGU') skrinMenunggu(kad);
+    else borangAkses(kad, d);
+  });
+}
+
+// Skrip GSI dimuat async — tunggu sehingga 10 saat, kemudian lukis butang rasmi Google.
+function pasangButangGoogle(el, kad) {
+  var cubaan = 0;
+  var pasang = function () {
+    if (!el.isConnected) return;
+    if (!(window.google && google.accounts && google.accounts.id)) {
+      if (++cubaan > 50) { el.innerHTML = '<p class="kecil" style="color:var(--teks-2);text-align:center">Butang Google tidak dapat dimuat. Guna kod emel di bawah.</p>'; return; }
+      setTimeout(pasang, 200);
+      return;
+    }
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID, auto_select: false, cancel_on_tap_outside: true, ux_mode: 'popup',
+      callback: function (r) { masukGoogle(r.credential, kad); },
+    });
+    google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', logo_alignment: 'left', locale: 'ms', width: Math.max(200, Math.min(360, el.offsetWidth || 320)) });
+  };
+  pasang();
+}
+
+function masukGoogle(kredensial, kad) {
+  if (!kredensial) { toast('Log masuk Google dibatalkan.', 'ralat'); return; }
+  toast('Mengesahkan akaun Google…');
+  api('apiLogMasukGoogle', kredensial).then(function (r) { return selepasSahkan(r, kad); })
+    .catch(function (e) { toast(e.message, 'ralat'); });
 }
 
 function borangAkses(kad, d) {
@@ -966,7 +1010,7 @@ function lukisDash(isi, d) {
       '<div class="kad g-adhoc"><h3>Cara skor dikira</h3><ul class="senarai kecil">' +
         '<li><div class="isi"><b>Skor KPI</b> = ' + Math.round((KEADAAN.tetapan.BERAT_PELAKSANAAN || 0.8) * 100) + '% pelaksanaan + ' + Math.round((KEADAAN.tetapan.BERAT_KETERLIBATAN || 0.2) * 100) + '% keterlibatan</div></li>' +
         '<li><div class="isi">Hanya laporan yang <b>diluluskan</b> oleh Setiausaha / PSU I dikira.</div></li>' +
-        '<li><div class="isi"><b>Bonus penyertaan</b>: menyertai program entiti lain (hadir ' + (KEADAAN.tetapan.MATA_PESERTA || 2) + ' mata, sokongan lain 1 mata) memberi bonus sehingga +' + Math.round((KEADAAN.tetapan.BONUS_MAKS || 0.1) * 100) + '%. Tiada penalti.</div></li>' +
+        '<li><div class="isi"><b>Bonus penyertaan</b>: menyertai program entiti lain (hadir sekurang-kurangnya ' + (KEADAAN.tetapan.MIN_HADIR_PESERTA || 3) + ' orang: ' + (KEADAAN.tetapan.MATA_PESERTA || 2) + ' mata; sokongan lain 1 mata; had ' + (KEADAAN.tetapan.MATA_MAKS_PEMILIK_BULANAN || 5) + ' mata sebulan dari satu entiti) memberi bonus sehingga +' + Math.round((KEADAAN.tetapan.BONUS_MAKS || 0.1) * 100) + '%. Tiada penalti.</div></li>' +
         '<li><div class="isi">Hijau ≥ ' + KEADAAN.tetapan.AMBANG_HIJAU + '% · Kuning ≥ ' + KEADAAN.tetapan.AMBANG_KUNING + '% · Merah di bawahnya.</div></li>' +
       '</ul></div>' +
       '<div class="kad g-tunggak"><h3>Tertunggak teratas<span class="ruang"></span><button class="butang kecil garis" id="ke-tertunggak-2">Lihat semua</button></h3><ul class="senarai" id="senarai-tunggak"></ul></div>' +
@@ -1189,7 +1233,7 @@ PAPARAN.hantar = {
             '<label id="h-siap" hidden style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><input type="checkbox" name="siap"> Tugasan ini telah siap</label>' +
             '<div class="medan"><label>Lokasi</label><input name="lokasi" placeholder="cth: Dewan Serbaguna Taman Melawati"></div>' +
             '<div class="medan"><label>Catatan ringkas</label><textarea name="catatan" rows="3" placeholder="Apa yang dibuat, pencapaian, isu…"></textarea></div>' +
-            '<div class="medan"><label>Gambar (pilihan)</label><input type="file" accept="image/*" id="h-gambar">' +
+            '<div class="medan"><label id="h-gambar-label">Gambar (pilihan)</label><input type="file" accept="image/*" id="h-gambar">' +
               '<span class="bantu">Atau tampal pautan post FB/IG:</span><input name="gambar_url" placeholder="https://…"></div>' +
             '<details class="kotak-serta" id="h-serta-bungkus"><summary><b>Penyertaan rentas entiti</b> <span class="kecil">(pilihan) — UKJ/Lajnah lain yang hantar peserta, bantu persiapan atau hadir mesyuarat</span></summary><div id="h-serta"></div></details>' +
             '<label style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><input type="checkbox" id="h-cw"> Jana copywriting media sosial selepas hantar</label>' +
@@ -1215,6 +1259,8 @@ PAPARAN.hantar = {
         baru = a;
         $$('#h-suis button').forEach(function (b) { b.classList.toggle('aktif', (b.dataset.a === '1') === a); });
         $('#h-pelan').hidden = a; $('#h-baru').hidden = !a;
+        // v11 (Q17): bukti wajib untuk Program baharu.
+        $('#h-gambar-label').textContent = a ? 'Gambar (wajib untuk Program baharu)' : 'Gambar (pilihan)';
         kemasMedanJenis();
       };
       var kemasMedanJenis = function () {
@@ -1240,6 +1286,7 @@ PAPARAN.hantar = {
           penyertaan: bacaPenyertaan($('#h-serta')) };
         if (baru) {
           if (!String(data.nama_program || '').trim()) { toast('Nama program wajib diisi.', 'ralat'); return; }
+          if (!$('#h-gambar').files[0] && !String(data.gambar_url || '').trim()) { toast('Gambar atau pautan post wajib untuk Program baharu.', 'ralat'); return; }
           input.program_baru = { nama_program: data.nama_program, entiti_id: data.entiti_id, target_peserta: data.target_peserta, lajnah_terlibat: bacaTerlibat($('#h-terlibat')) };
         } else {
           if (!data.item_id) { toast('Sila pilih program.', 'ralat'); return; }
@@ -1303,10 +1350,11 @@ function lukisJadualLaporan(isi, senarai, opsyen) {
         '<td>' + (l.jenis_item === 'KUANTITI' ? esc(l.kuantiti) + ' (kuantiti)' + (l.jumlah_hadir !== '' ? '<div class="kecil">' + esc(l.jumlah_hadir) + ' hadir</div>' : '')
           : l.jenis_item === 'SIAP' ? (String(l.siap).toUpperCase() === 'TRUE' ? 'Siap' : 'Belum siap')
           : esc(l.jumlah_hadir === '' ? '—' : l.jumlah_hadir)) + '</td>' +
-        '<td>' + labelStatusLaporan(l) + '</td>' +
+        '<td>' + labelStatusLaporan(l) +
+          (l.amaran && l.amaran.length ? '<div class="amaran-semak">' + l.amaran.map(function (a) { return '<span class="tag oren" title="Semak sebelum meluluskan">⚠ ' + esc(a) + '</span>'; }).join(' ') + '</div>' : '') + '</td>' +
         (opsyen.penghantar ? '<td>' + esc(l.penghantar_nama) + '<div class="kecil" style="color:var(--teks-2)">' + esc(l.penghantar_jawatan || '') + '</div></td>' : '') +
         '<td><div class="aksi-sel">' +
-          (l.bolehLulus && l.status !== 'DIKIRA' ? '<button class="butang kecil oren" data-lulus="' + esc(l.id) + '">Luluskan</button> ' : '') +
+          (l.bolehLulus && l.status === 'MENUNGGU' ? '<button class="butang kecil oren" data-lulus="' + esc(l.id) + '">Luluskan</button> ' : '') +
           (l.bolehLulus && l.status !== 'DITOLAK' ? '<button class="butang kecil bahaya" data-tolak="' + esc(l.id) + '">Tolak</button> ' : '') +
           (l.bolehEdit ? '<button class="butang kecil garis" data-edit="' + esc(l.id) + '">Edit</button> ' : '') +
           '<button class="butang kecil garis" data-cw="' + esc(l.id) + '" title="Copywriting media sosial">Kapsyen</button>' +
@@ -1793,6 +1841,9 @@ function adminTetapan(isi) {
         '<div class="medan"><label>Mata hantar peserta</label><input type="number" min="0" max="10" name="MATA_PESERTA" value="' + esc(t.MATA_PESERTA) + '"></div>' +
         '<div class="medan"><label>Sasaran mata sebulan</label><input type="number" min="1" name="SASARAN_MATA_BULANAN" value="' + esc(t.SASARAN_MATA_BULANAN) + '"></div>' +
         '<div class="medan"><label>Bonus maksimum (%)</label><input type="number" min="0" max="20" name="BONUS_PC" value="' + Math.round(Number(t.BONUS_MAKS) * 100) + '"></div></div>' +
+      '<div class="baris-medan">' +
+        '<div class="medan"><label>Minimum hadir untuk mata peserta</label><input type="number" min="1" max="100" name="MIN_HADIR_PESERTA" value="' + esc(t.MIN_HADIR_PESERTA) + '"></div>' +
+        '<div class="medan"><label>Had mata sebulan dari satu entiti pemilik</label><input type="number" min="0" max="50" name="MATA_MAKS_PEMILIK_BULANAN" value="' + esc(t.MATA_MAKS_PEMILIK_BULANAN) + '"><span class="bantu">0 = tiada had. Elak dua entiti bertukar-tukar mata.</span></div></div>' +
       '<div class="medan"><label>Jenis sokongan</label><div id="t-jenis"></div><button type="button" class="butang kecil garis" id="t-jenis-tambah">+ Jenis sokongan</button>' +
         '<span class="bantu">Bonus = min(1, mata ÷ (sasaran × bulan)) × bonus maksimum. Tiada penalti jika tidak menyertai.</span></div>' +
       '<h3>Copywriting media sosial</h3>' +
@@ -1835,6 +1886,7 @@ function adminTetapan(isi) {
         BERAT_PELAKSANAAN: Number(f.P) / 100, BERAT_KETERLIBATAN: Number(f.K) / 100,
         AMBANG_HIJAU: f.AMBANG_HIJAU, AMBANG_KUNING: f.AMBANG_KUNING, HASHTAG_MEDSOS: f.HASHTAG_MEDSOS,
         MATA_PESERTA: Number(f.MATA_PESERTA), SASARAN_MATA_BULANAN: Number(f.SASARAN_MATA_BULANAN), BONUS_MAKS: Number(f.BONUS_PC) / 100,
+        MIN_HADIR_PESERTA: Number(f.MIN_HADIR_PESERTA), MATA_MAKS_PEMILIK_BULANAN: Number(f.MATA_MAKS_PEMILIK_BULANAN),
         JENIS_SOKONGAN: jenis,
         PENYEMAK_LAPORAN: $$('[data-penyemak]', ev.target).filter(function (c) { return c.checked; }).map(function (c) { return c.dataset.penyemak; }).join(','),
       }).then(function (baru) { KEADAAN.tetapan = baru; toast('Tetapan disimpan.'); })
