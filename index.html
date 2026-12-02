@@ -722,6 +722,7 @@ function masukAplikasi(data) {
   KEADAAN.hariIni = data.hariIni;
   KEADAAN.ciri = data.ciri || null;
   KEADAAN.ciriTetapan = data.ciriTetapan || null;
+  KEADAAN.dashAwal = data.dashboard || null; // dashboard pertama dari respons log masuk (jimat satu panggilan)
   binaCangkerang();
   navigasi('utama');
 }
@@ -730,7 +731,7 @@ function mula() {
   var t = bacaToken();
   if (!t) { paparLogin('emel'); return; }
   KEADAAN.token = t;
-  api('apiMulaApp', t).then(function (d) {
+  api('apiMulaApp', t, { dashboard: true }).then(function (d) {
     if (d.status === 'AKTIF') masukAplikasi(d);
     else paparLogin(d.status === 'MENUNGGU' ? 'menunggu' : 'akses', d);
   }).catch(function () { paparLogin('emel'); });
@@ -741,7 +742,11 @@ function mula() {
 // ===================== Log masuk, OTP & Minta Akses =====================
 var LOGIN = { emel: '' };
 
+var LOGIN_PING = false;
+
 function paparLogin(mod, data) {
+  // Panaskan pelayan Apps Script sementara pengguna memilih akaun / menaip emel.
+  if (!LOGIN_PING) { LOGIN_PING = true; api('apiPing').catch(function () {}); }
   var akar = $('#akar');
   akar.innerHTML =
     '<div class="log-masuk">' +
@@ -806,19 +811,28 @@ function borangKod(kad) {
     ev.preventDefault();
     var b = $('button', ev.target);
     b.disabled = true;
+    b.textContent = 'Sedang log masuk…';
     api('apiSahkanKod', LOGIN.emel, $('#kod').value.trim()).then(function (r) { return selepasSahkan(r, kad); })
-      .catch(function (e) { toast(e.message, 'ralat'); b.disabled = false; });
+      .catch(function (e) { toast(e.message, 'ralat'); b.disabled = false; b.textContent = 'Masuk'; });
   };
 }
 
 // Selepas kod emel atau Google disahkan: simpan sesi, kemudian ke aplikasi / Minta akses / Menunggu.
+// r.mula sudah mengandungi data aplikasi + dashboard pertama (satu panggilan sahaja).
 function selepasSahkan(r, kad) {
   simpanToken(r.token);
-  return api('apiMulaApp', r.token).then(function (d) {
+  var hala = function (d) {
     if (d.status === 'AKTIF') masukAplikasi(d);
     else if (d.status === 'MENUNGGU') skrinMenunggu(kad);
     else borangAkses(kad, d);
-  });
+  };
+  if (r.mula) { hala(r.mula); return Promise.resolve(); }
+  return api('apiMulaApp', r.token, { dashboard: true }).then(hala);
+}
+
+function skrinSedangMasuk(kad) {
+  kad.innerHTML = '<h2>Log masuk</h2><p class="sub">Sedang log masuk… sila tunggu beberapa saat.</p><div id="lm-putar"></div>';
+  memuat($('#lm-putar'));
 }
 
 // Skrip GSI dimuat async — tunggu sehingga 10 saat, kemudian lukis butang rasmi Google.
@@ -842,9 +856,9 @@ function pasangButangGoogle(el, kad) {
 
 function masukGoogle(kredensial, kad) {
   if (!kredensial) { toast('Log masuk Google dibatalkan.', 'ralat'); return; }
-  toast('Mengesahkan akaun Google…');
+  skrinSedangMasuk(kad);
   api('apiLogMasukGoogle', kredensial).then(function (r) { return selepasSahkan(r, kad); })
-    .catch(function (e) { toast(e.message, 'ralat'); });
+    .catch(function (e) { borangEmel(kad); toast(e.message, 'ralat'); });
 }
 
 function borangAkses(kad, d) {
@@ -958,6 +972,14 @@ function labelTempohDash() {
 
 function muatDash() {
   var isi = $('#d-isi');
+  // Guna dashboard pertama yang dihantar bersama log masuk (sekali sahaja, penapis lalai).
+  var awal = KEADAAN.dashAwal;
+  KEADAAN.dashAwal = null;
+  if (awal && DASH.penapis.bulan === 'KUMULATIF' && (!DASH.penapis.entiti_id || !bolehCiri('entitiLain'))) {
+    DASH.data = awal;
+    lukisDash(isi, awal);
+    return Promise.resolve();
+  }
   memuat(isi);
   return apiT('apiDashboard', DASH.penapis).then(function (d) {
     DASH.data = d;
