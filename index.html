@@ -1857,37 +1857,9 @@ function adminTetapan(isi) {
           return '<label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" data-penyemak="' + esc(u.id) + '"' + (penyemak.indexOf(u.id) >= 0 ? ' checked' : '') + '> ' +
             esc(u.nama) + ' <span class="kecil" style="color:var(--teks-2)">· ' + esc(u.jawatan || labelPeranan(u.peranan)) + '</span></label>';
         }).join('') + '</div>' +
-      '<h3>Penyertaan rentas entiti</h3>' +
-      '<div class="baris-medan">' +
-        '<div class="medan"><label>Mata hantar peserta</label><input type="number" min="0" max="10" name="MATA_PESERTA" value="' + esc(t.MATA_PESERTA) + '"></div>' +
-        '<div class="medan"><label>Sasaran mata sebulan</label><input type="number" min="1" name="SASARAN_MATA_BULANAN" value="' + esc(t.SASARAN_MATA_BULANAN) + '"></div>' +
-        '<div class="medan"><label>Bonus maksimum (%)</label><input type="number" min="0" max="20" name="BONUS_PC" value="' + Math.round(Number(t.BONUS_MAKS) * 100) + '"></div></div>' +
-      '<div class="baris-medan">' +
-        '<div class="medan"><label>Minimum hadir untuk mata peserta</label><input type="number" min="1" max="100" name="MIN_HADIR_PESERTA" value="' + esc(t.MIN_HADIR_PESERTA) + '"></div>' +
-        '<div class="medan"><label>Had mata sebulan dari satu entiti pemilik</label><input type="number" min="0" max="50" name="MATA_MAKS_PEMILIK_BULANAN" value="' + esc(t.MATA_MAKS_PEMILIK_BULANAN) + '"><span class="bantu">0 = tiada had. Elak dua entiti bertukar-tukar mata.</span></div></div>' +
-      '<div class="medan"><label>Jenis sokongan</label><div id="t-jenis"></div><button type="button" class="butang kecil garis" id="t-jenis-tambah">+ Jenis sokongan</button>' +
-        '<span class="bantu">Bonus = min(1, mata ÷ (sasaran × bulan)) × bonus maksimum. Tiada penalti jika tidak menyertai.</span></div>' +
       '<h3>Copywriting media sosial</h3>' +
       '<div class="medan"><label>Hashtag lalai</label><input name="HASHTAG_MEDSOS" value="' + esc(t.HASHTAG_MEDSOS) + '" placeholder="#PemudaGombak"><span class="bantu">Ditambah di hujung setiap kapsyen.</span></div>' +
       '<button class="butang" type="submit">Simpan tetapan</button></form></div>';
-    var jenis = (t.JENIS_SOKONGAN || []).map(function (j) { return Object.assign({}, j); });
-    var lukisJenis = function () {
-      $('#t-jenis').innerHTML = jenis.map(function (j, i) {
-        return '<div class="baris-serta" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
-          '<input data-j="' + i + '" data-k="nama" value="' + esc(j.nama) + '" style="flex:1;min-width:140px">' +
-          '<label class="kecil">Mata <input data-j="' + i + '" data-k="mata" type="number" min="0" max="5" value="' + esc(j.mata) + '" style="width:60px"></label>' +
-          '<label class="kecil"><input type="checkbox" data-j="' + i + '" data-k="aktif"' + (j.aktif !== false ? ' checked' : '') + '> Aktif</label>' +
-          '<label class="kecil"><input type="checkbox" data-j="' + i + '" data-k="catatan"' + (j.catatan ? ' checked' : '') + '> Catatan wajib</label></div>';
-      }).join('');
-      $$('#t-jenis [data-j]').forEach(function (inp) {
-        inp.oninput = inp.onchange = function () {
-          var j = jenis[inp.dataset.j];
-          j[inp.dataset.k] = inp.type === 'checkbox' ? inp.checked : (inp.dataset.k === 'mata' ? Number(inp.value) : inp.value);
-        };
-      });
-    };
-    lukisJenis();
-    $('#t-jenis-tambah').onclick = function () { jenis.push({ nama: 'Jenis baharu', mata: 1, aktif: true }); lukisJenis(); };
     var semak = function () {
       var f = nilaiBorang($('#f-tetapan'));
       var j = Number(f.P) + Number(f.K);
@@ -1906,9 +1878,6 @@ function adminTetapan(isi) {
         TARIKH_MULA_PELAN: f.TARIKH_MULA_PELAN, TARIKH_TAMAT: f.TARIKH_TAMAT,
         BERAT_PELAKSANAAN: Number(f.P) / 100, BERAT_KETERLIBATAN: Number(f.K) / 100,
         AMBANG_HIJAU: f.AMBANG_HIJAU, AMBANG_KUNING: f.AMBANG_KUNING, HASHTAG_MEDSOS: f.HASHTAG_MEDSOS,
-        MATA_PESERTA: Number(f.MATA_PESERTA), SASARAN_MATA_BULANAN: Number(f.SASARAN_MATA_BULANAN), BONUS_MAKS: Number(f.BONUS_PC) / 100,
-        MIN_HADIR_PESERTA: Number(f.MIN_HADIR_PESERTA), MATA_MAKS_PEMILIK_BULANAN: Number(f.MATA_MAKS_PEMILIK_BULANAN),
-        JENIS_SOKONGAN: jenis,
         PENYEMAK_LAPORAN: $$('[data-penyemak]', ev.target).filter(function (c) { return c.checked; }).map(function (c) { return c.dataset.penyemak; }).join(','),
       }).then(function (baru) { KEADAAN.tetapan = baru; toast('Tetapan disimpan.'); })
         .catch(function (e) { toast(e.message, 'ralat'); })
