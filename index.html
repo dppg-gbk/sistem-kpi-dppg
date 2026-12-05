@@ -272,7 +272,8 @@
   .serta-kepala { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
   .serta-kepala button { margin-left: auto; padding: 0 8px; }
   .serta-isi { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
-  .serta-isi input[type=number] { width: 70px; margin-left: 4px; border: 1.5px solid var(--garis); border-radius: 6px; padding: 4px 6px; }
+  .serta-isi input[type=number] { width: 70px; margin-left: 4px; border: 1.5px solid var(--garis); border-radius: 6px; padding: 4px 6px; background: var(--kad); color: var(--teks); }
+  .serta-isi input[type=number]:focus { outline: none; border-color: var(--navy-3); }
   .serta-catatan { width: 100%; margin-top: 6px; border: 1.5px solid var(--garis); border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 13px; }
   .tambah-serta { width: 100%; border: 1.5px dashed var(--garis); border-radius: 8px; padding: 8px; font: inherit; background: var(--kad-2); }
 </style>
@@ -458,21 +459,13 @@ function bacaTerlibat(akar) {
   return $$('[data-terlibat]', akar).filter(function (c) { return c.checked; }).map(function (c) { return c.dataset.terlibat; }).join(',');
 }
 
-// ---------- v10: Penyertaan rentas entiti ----------
-function jenisSokongan() {
-  var j = (KEADAAN.tetapan || {}).JENIS_SOKONGAN;
-  return (Array.isArray(j) ? j : []).filter(function (x) { return x.aktif !== false; });
-}
-function namaSokongan(kod) {
-  var j = ((KEADAAN.tetapan || {}).JENIS_SOKONGAN || []).filter(function (x) { return x.kod === kod; })[0];
-  return j ? j.nama : kod;
-}
-// Ringkasan satu baris: "ST 12 hadir · Bantu persiapan; GS · Hadir mesyuarat"
+// ---------- Penyertaan rentas entiti (v12) ----------
+// Ringkasan satu baris: "GS (8 peserta, 2 AJK); HK (3 AJK)"
 function ringkasPenyertaan(senarai) {
   return (senarai || []).map(function (p) {
     var bah = [];
-    if (Number(p.hadir) > 0) bah.push(p.hadir + ' hadir');
-    (p.sokongan || []).forEach(function (k) { bah.push(namaSokongan(k)); });
+    if (Number(p.peserta) > 0) bah.push(p.peserta + ' peserta');
+    if (Number(p.ajk) > 0) bah.push(p.ajk + ' AJK');
     return kodEntiti(p.entiti_id) + (bah.length ? ' (' + bah.join(', ') + ')' : '');
   }).join('; ');
 }
@@ -1532,6 +1525,7 @@ function editLaporan(l, kembali) {
     (l.status === 'DITOLAK' ? '<p class="kecil" style="color:var(--merah)">Ditolak: ' + esc(l.sebab_tolak) + '. Selepas disimpan, laporan dihantar semula untuk semakan.</p>' : '') +
     '<div class="baris-medan"><div class="medan"><label>Tarikh</label><input type="date" name="tarikh" max="' + KEADAAN.hariIni + '" value="' + esc(l.tarikh) + '"></div>' +
     '<div class="medan"><label>Jumlah hadir</label><input type="number" min="0" name="jumlah_hadir" value="' + esc(l.jumlah_hadir) + '"></div>' +
+    '<div class="medan"><label>AJK bertugas (entiti anda)</label><input type="number" min="0" name="ajk_pemilik" inputmode="numeric" placeholder="0" value="' + esc(l.ajk_pemilik) + '"></div>' +
     (l.jenis_item === 'KUANTITI' ? '<div class="medan"><label>Kuantiti</label><input type="number" step="any" name="kuantiti" value="' + esc(l.kuantiti) + '"></div>' : '') + '</div>' +
     (l.jenis_item === 'SIAP' ? '<label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" name="siap"' + (String(l.siap).toUpperCase() === 'TRUE' ? ' checked' : '') + '> Siap</label>' : '') +
     '<div class="medan"><label>Lokasi</label><input name="lokasi" value="' + esc(l.lokasi) + '"></div>' +
@@ -1651,7 +1645,7 @@ function borangItem(it, prasetel) {
       '<div class="medan"><label>Sasaran AJK bertugas (pilihan)</label><input type="number" min="0" name="sasaran_ajk" value="' + esc(it.sasaran_ajk) + '"><span class="bantu">Merit AJK bertugas dikira berbanding sasaran ini.</span></div>' +
     '</div>' +
     '<div class="medan"><label>Entiti jemputan (UKJ / Lajnah)</label><div id="i-terlibat">' + pilihTerlibat(it.lajnah_terlibat, it.entiti_id) + '</div>' +
-      '<span class="bantu">Jemputan dipapar dahulu dalam borang Penyertaan rentas entiti. Entiti lain mendapat mata hanya bila benar-benar menyertai.</span></div>' +
+      '<span class="bantu">Jemputan dipapar dahulu dalam borang Penyertaan rentas entiti. Entiti lain mendapat merit penyertaan hanya bila benar-benar menyertai.</span></div>' +
     (!baru && !adalahAdminPenuh() ? '<p class="kecil" style="background:var(--oren-muda,#FFF4DF);padding:8px 10px;border-radius:8px">Perubahan pada jenis, kekerapan, target, tarikh atau pembatalan akan dihantar untuk <b>kelulusan penyemak</b>. Medan lain disimpan terus.</p>' : '') +
     (it.perubahan ? '<div class="kecil" style="margin-bottom:10px"><b>Perubahan menunggu kelulusan:</b>' + teksPerubahan(it.perubahan) + '</div>' : '') +
     '<div class="medan"><label>PIC</label><input name="pic_teks" value="' + esc(it.pic_teks) + '" placeholder="Nama PIC"></div>' +
@@ -1681,7 +1675,7 @@ function borangItem(it, prasetel) {
 // PIC pemilik (bukan Ketua) hanya boleh ubah entiti terlibat.
 function ubahTerlibat(it) {
   modal('Entiti jemputan — ' + it.nama_program,
-    '<p class="kecil" style="color:var(--teks-2)">Entiti jemputan dipapar dahulu dalam borang Penyertaan rentas entiti semasa ' + esc(kodEntiti(it.entiti_id)) + ' melapor. Mata diberi hanya untuk penyertaan sebenar.</p>' +
+    '<p class="kecil" style="color:var(--teks-2)">Entiti jemputan dipapar dahulu dalam borang Penyertaan rentas entiti semasa ' + esc(kodEntiti(it.entiti_id)) + ' melapor. Merit diberi hanya untuk penyertaan sebenar.</p>' +
     '<div id="t-terlibat">' + pilihTerlibat(it.lajnah_terlibat, it.entiti_id) + '</div>',
     [{ label: 'Batal', kelas: 'garis' }, { label: 'Simpan', tindakan: function (d) {
       return apiT('apiKemasTerlibat', it.id, bacaTerlibat($('#t-terlibat', d))).then(selepasSimpanItem);
@@ -2021,10 +2015,10 @@ function htmlCetakEntiti(d) {
           '<td>' + esc(s.lokasi || '—') + '</td><td>' + esc(s.jumlah_hadir === '' ? '—' : s.jumlah_hadir) + '</td><td>' + esc(s.penghantar_nama || '—') + '</td></tr>';
       }).join('') + '</tbody></table>' : '<p>Tiada sesi diluluskan dalam tempoh ini.</p>') +
     '<h2>Penyertaan rentas entiti (' + (d.penyertaan || []).length + ' sesi)</h2>' +
-    ((d.penyertaan || []).length ? '<table class="jadual"><thead><tr><th>Tarikh</th><th>Program</th><th>Pemilik</th><th>Hadir</th><th>Sokongan</th><th>Mata</th></tr></thead><tbody>' +
+    ((d.penyertaan || []).length ? '<table class="jadual"><thead><tr><th>Tarikh</th><th>Program</th><th>Pemilik</th><th>Peserta</th><th>AJK</th><th>Merit</th></tr></thead><tbody>' +
       d.penyertaan.map(function (p) {
-        return '<tr><td style="white-space:nowrap">' + tarikhPaparan(p.tarikh) + '</td><td>' + esc(p.nama) + '</td><td>' + esc(kodEntiti(p.pemilik)) + '</td><td>' + (p.hadir || '—') + '</td>' +
-          '<td>' + esc(p.sokongan.map(namaSokongan).join(', ') + (p.catatan ? ' (' + p.catatan + ')' : '')) + '</td><td>' + p.mata + '</td></tr>';
+        return '<tr><td style="white-space:nowrap">' + tarikhPaparan(p.tarikh) + '</td><td>' + esc(p.nama) + '</td><td>' + esc(kodEntiti(p.pemilik)) + '</td>' +
+          '<td>' + (p.peserta || '—') + '</td><td>' + (p.ajk || '—') + '</td><td>' + (p.merit ? p.merit.toFixed(2) : '—') + '</td></tr>';
       }).join('') + '</tbody></table>' : '<p>Tiada penyertaan dalam program entiti lain dalam tempoh ini.</p>') +
     '<h2>Program tertunggak (' + d.tertunggak.length + ')</h2>' +
     (d.tertunggak.length ? '<table class="jadual"><thead><tr><th>Program</th><th>Status</th><th>Capaian</th></tr></thead><tbody>' +
@@ -2035,7 +2029,7 @@ function htmlCetakEntiti(d) {
 }
 
 function htmlCetak(d) {
-  var kepala = '<thead><tr><th>Entiti</th><th>Pelaksanaan</th><th>Keterlibatan</th><th>Bonus</th><th>Skor KPI</th></tr></thead>';
+  var kepala = '<thead><tr><th>Entiti</th><th>Pelaksanaan</th><th>Keterlibatan</th><th>Merit</th><th>Skor KPI</th></tr></thead>';
   return '<div class="cetak-halaman">' +
     kepalaCetak(d, 'Laporan KPI UKJ &amp; Lajnah') +
     angkaCetak(d.kad) +
