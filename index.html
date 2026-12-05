@@ -469,18 +469,16 @@ function ringkasPenyertaan(senarai) {
     return kodEntiti(p.entiti_id) + (bah.length ? ' (' + bah.join(', ') + ')' : '');
   }).join('; ');
 }
+// v12: setiap entiti — bilangan peserta dan AJK bertugas (dikira berasingan).
 function barisPenyertaan(eid, p) {
   p = p || {};
-  var sok = p.sokongan || [];
-  var perluCatatan = jenisSokongan().some(function (j) { return j.catatan; });
   return '<div class="baris-serta" data-serta="' + esc(eid) + '">' +
     '<div class="serta-kepala"><b>' + esc(kodEntiti(eid)) + '</b> <span class="kecil" style="color:var(--teks-2)">' + esc(namaEntiti(eid)) + '</span>' +
       '<button type="button" class="butang kecil garis" data-buang-serta title="Buang">×</button></div>' +
-    '<div class="serta-isi"><label class="kecil">Hadir <input type="number" min="0" data-hadir value="' + esc(p.hadir || '') + '" placeholder="0"></label>' +
-      jenisSokongan().map(function (j) {
-        return '<label class="pilih-entiti"><input type="checkbox" data-sokongan="' + esc(j.kod) + '"' + (sok.indexOf(j.kod) >= 0 ? ' checked' : '') + '> ' + esc(j.nama) + '</label>';
-      }).join('') + '</div>' +
-    (perluCatatan ? '<input class="serta-catatan" data-catatan placeholder="Catatan (wajib untuk Lain-lain)" value="' + esc(p.catatan || '') + '">' : '') +
+    '<div class="serta-isi">' +
+      '<label class="kecil">Peserta <input type="number" min="0" data-peserta value="' + esc(p.peserta || '') + '" placeholder="0"></label>' +
+      '<label class="kecil">AJK bertugas <input type="number" min="0" data-ajk value="' + esc(p.ajk || '') + '" placeholder="0"></label>' +
+    '</div>' +
   '</div>';
 }
 // Pasang komponen penyertaan dalam `akar`. jemputan = senarai id dipapar dahulu; sedia = penyertaan sedia ada.
@@ -494,8 +492,7 @@ function pasangPenyertaan(akar, pemilikId, jemputan, sedia) {
   akar.innerHTML = '<div class="senarai-serta">' + mula.map(function (id) { return barisPenyertaan(id, ada[id]); }).join('') + '</div>' +
     '<select class="tambah-serta"><option value="">+ Tambah entiti yang menyertai…</option>' +
       lain.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.kod + ' — ' + e.nama) + '</option>'; }).join('') + '</select>' +
-    '<span class="bantu">Mata: hadir (min ' + ((KEADAAN.tetapan || {}).MIN_HADIR_PESERTA || 3) + ' orang) ' + ((KEADAAN.tetapan || {}).MATA_PESERTA || 2) + ', ' +
-      jenisSokongan().map(function (j) { return j.nama.toLowerCase() + ' ' + j.mata; }).join(', ') + '. Dikira selepas laporan diluluskan.</span>';
+    '<span class="bantu">Isi bilangan peserta dan AJK bertugas setiap entiti. Merit dikira selepas laporan diluluskan.</span>';
   var pasangBuang = function () {
     $$('[data-buang-serta]', akar).forEach(function (b) { b.onclick = function () { b.closest('.baris-serta').remove(); }; });
   };
@@ -511,11 +508,10 @@ function bacaPenyertaan(akar) {
   return $$('[data-serta]', akar).map(function (r) {
     return {
       entiti_id: r.dataset.serta,
-      hadir: Number(($('[data-hadir]', r) || {}).value || 0),
-      sokongan: $$('[data-sokongan]', r).filter(function (c) { return c.checked; }).map(function (c) { return c.dataset.sokongan; }),
-      catatan: (($('[data-catatan]', r) || {}).value || '').trim(),
+      peserta: Number(($('[data-peserta]', r) || {}).value || 0),
+      ajk: Number(($('[data-ajk]', r) || {}).value || 0),
     };
-  }).filter(function (p) { return p.hadir > 0 || p.sokongan.length; });
+  }).filter(function (p) { return p.peserta > 0 || p.ajk > 0; });
 }
 
 function labelStatusLaporan(l) {
@@ -1000,17 +996,17 @@ function lukisDash(isi, d) {
   var k = d.kad;
   var skopLabel = DASH.penapis.entiti_id ? namaEntiti(DASH.penapis.entiti_id) : 'Keseluruhan';
   var tempoh = labelTempohDash();
-  // v10: kad Mata Penyertaan — entiti dipilih: mata & bonus entiti; keseluruhan: jumlah semua entiti.
+  // v12: kad Merit penyertaan — entiti dipilih: merit entiti; keseluruhan: jumlah semua entiti.
   var semuaKed = (d.kedudukan.ukj || []).concat(d.kedudukan.lajnah || []);
-  var mataPaparan = DASH.penapis.entiti_id ? (k.mataPenyertaan || 0) : semuaKed.reduce(function (a, r) { return a + (r.mataPenyertaan || 0); }, 0);
-  var subPenyertaan = DASH.penapis.entiti_id
-    ? (k.sesiPenyertaan || 0) + ' sesi menyertai entiti lain · bonus +' + Math.round((k.bonus || 0) * 1000) / 10 + '%'
-    : 'Jumlah semua entiti · pilih UKJ/Lajnah untuk bonus';
+  var meritPaparan = DASH.penapis.entiti_id ? (k.meritJumlah || 0) : semuaKed.reduce(function (a, r) { return a + (r.meritJumlah || 0); }, 0);
+  var subMerit = DASH.penapis.entiti_id
+    ? 'Peserta ' + (k.meritPeserta || 0).toFixed(2) + ' · AJK ' + (k.meritAjk || 0).toFixed(2)
+    : 'Jumlah semua entiti · pilih UKJ/Lajnah untuk perincian';
   isi.innerHTML =
     '<div class="grid-kad">' +
       '<div class="kad kad-angka utama-navy"><div class="label">Skor KPI <span class="ikon-bulat">' + IKON_KAD.skor + '</span></div>' +
         '<div><div class="nilai">' + fmtPeratus(k.skor) + '</div><div class="sub">' + esc(skopLabel) + ' · ' + esc(tempoh) + ' ' + (k.warna ? lencanaWarna(k.warna) : '') +
-          (k.bonus && k.skor !== null && k.skor !== undefined ? '<div>termasuk bonus penyertaan +' + Math.round(k.bonus * 1000) / 10 + '%</div>' : '') + '</div></div></div>' +
+          '</div></div></div>' +
       '<div class="kad kad-angka"><div class="label">% Pelaksanaan ' + IKON_KAD.laksana + '</div>' +
         '<div><div class="nilai">' + fmtPeratus(k.pelaksanaan) + '</div><div class="sub">' + (k.bilSesi || 0) + ' sesi lulus' + (k.bilMenunggu ? ' · ' + k.bilMenunggu + ' menunggu semakan' : '') + (k.bilItemDikira !== undefined ? ' · ' + k.bilItemDikira + ' item dikira' : '') + '</div></div></div>' +
       '<div class="kad kad-angka"><div class="label">% Keterlibatan ' + IKON_KAD.libat + '</div>' +
@@ -1033,7 +1029,7 @@ function lukisDash(isi, d) {
       '<div class="kad g-adhoc"><h3>Cara skor dikira</h3><ul class="senarai kecil">' +
         '<li><div class="isi"><b>Skor KPI</b> = ' + Math.round((KEADAAN.tetapan.BERAT_PELAKSANAAN || 0.8) * 100) + '% pelaksanaan + ' + Math.round((KEADAAN.tetapan.BERAT_KETERLIBATAN || 0.2) * 100) + '% keterlibatan</div></li>' +
         '<li><div class="isi">Hanya laporan yang <b>diluluskan</b> oleh Setiausaha / PSU I dikira.</div></li>' +
-        '<li><div class="isi"><b>Bonus penyertaan</b>: menyertai program entiti lain (hadir sekurang-kurangnya ' + (KEADAAN.tetapan.MIN_HADIR_PESERTA || 3) + ' orang: ' + (KEADAAN.tetapan.MATA_PESERTA || 2) + ' mata; sokongan lain 1 mata; had ' + (KEADAAN.tetapan.MATA_MAKS_PEMILIK_BULANAN || 5) + ' mata sebulan dari satu entiti) memberi bonus sehingga +' + Math.round((KEADAAN.tetapan.BONUS_MAKS || 0.1) * 100) + '%. Tiada penalti.</div></li>' +
+        '<li><div class="isi"><b>Merit penyertaan</b>: merit ialah bahagian sasaran program yang diisi oleh peserta dan AJK bertugas entiti anda. Merit tidak mengubah Skor KPI.</div></li>' +
         '<li><div class="isi">Hijau ≥ ' + KEADAAN.tetapan.AMBANG_HIJAU + '% · Kuning ≥ ' + KEADAAN.tetapan.AMBANG_KUNING + '% · Merah di bawahnya.</div></li>' +
       '</ul></div>' +
       '<div class="kad g-tunggak"><h3>Tertunggak teratas<span class="ruang"></span><button class="butang kecil garis" id="ke-tertunggak-2">Lihat semua</button></h3><ul class="senarai" id="senarai-tunggak"></ul></div>' +
@@ -1096,7 +1092,7 @@ function lukisKedudukan(d) {
       var id = r.entitiId || '';
       return '<li' + (id ? ' data-id="' + esc(id) + '" style="cursor:pointer"' : '') + '><span class="nombor">' + (i + 1) + '</span>' +
         '<div class="isi"><div class="tajuk" title="' + esc(r.nama) + '">' + esc(nama) + '</div></div>' +
-        '<span class="skor">' + fmtPeratus(r.skor) + (r.bonus && r.skor !== null && r.skor !== undefined ? '<span class="kecil" style="display:block;color:var(--oren);font-weight:700" title="Bonus penyertaan">+' + Math.round(r.bonus * 1000) / 10 + '%</span>' : '') + '</span>' + lencanaWarna(r.warna, '') + '</li>';
+        '<span class="skor">' + fmtPeratus(r.skor) + '<span class="kecil" style="display:block;color:var(--oren);font-weight:700" title="Merit penyertaan">Merit ' + (r.meritJumlah || 0).toFixed(1) + '</span></span>' + lencanaWarna(r.warna, '') + '</li>';
     }).join('') : '<li class="kosong">Tiada data.</li>';
     $$('#senarai-ked li[data-id]').forEach(function (li) {
       li.onclick = function () {
@@ -1250,7 +1246,8 @@ PAPARAN.hantar = {
             '</div>' +
             '<div class="baris-medan">' +
               '<div class="medan"><label>Tarikh</label><input type="date" name="tarikh" max="' + KEADAAN.hariIni + '" value="' + KEADAAN.hariIni + '" required></div>' +
-              '<div class="medan" id="h-hadir"><label>Jumlah hadir</label><input type="number" name="jumlah_hadir" min="0" inputmode="numeric" placeholder="0"></div>' +
+              '<div class="medan" id="h-hadir"><label>Peserta (entiti anda)</label><input type="number" name="jumlah_hadir" min="0" inputmode="numeric" placeholder="0"></div>' +
+              '<div class="medan" id="h-ajk"><label>AJK bertugas (entiti anda)</label><input type="number" name="ajk_pemilik" min="0" inputmode="numeric" placeholder="0"></div>' +
               '<div class="medan" id="h-kuantiti" hidden><label>Kuantiti dicapai</label><input type="number" name="kuantiti" min="0" step="any" inputmode="decimal"></div>' +
             '</div>' +
             '<label id="h-siap" hidden style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><input type="checkbox" name="siap"> Tugasan ini telah siap</label>' +
@@ -1305,7 +1302,7 @@ PAPARAN.hantar = {
         ev.preventDefault();
         var b = $('button[type=submit]', ev.target);
         var data = nilaiBorang(ev.target);
-        var input = { tarikh: data.tarikh, jumlah_hadir: data.jumlah_hadir, kuantiti: data.kuantiti, siap: data.siap, lokasi: data.lokasi, catatan: data.catatan, gambar_url: data.gambar_url,
+        var input = { tarikh: data.tarikh, jumlah_hadir: data.jumlah_hadir, ajk_pemilik: data.ajk_pemilik, kuantiti: data.kuantiti, siap: data.siap, lokasi: data.lokasi, catatan: data.catatan, gambar_url: data.gambar_url,
           penyertaan: bacaPenyertaan($('#h-serta')) };
         if (baru) {
           if (!String(data.nama_program || '').trim()) { toast('Nama program wajib diisi.', 'ralat'); return; }
@@ -1609,7 +1606,8 @@ function borangItem(it, prasetel) {
     '<div class="baris-medan">' +
       '<div class="medan"><label>Tarikh mula</label><input type="date" name="tarikh_mula" value="' + esc(it.tarikh_mula) + '"><span class="bantu">Kosong = ikut tarikh mula sistem</span></div>' +
       '<div class="medan" data-jenis="SEKALI SIAP KUANTITI"><label>Tarikh sasaran</label><input type="date" name="tarikh_sasaran" value="' + esc(it.tarikh_sasaran) + '"></div>' +
-      '<div class="medan"><label>Target peserta / sesi (pilihan)</label><input type="number" min="0" name="target_peserta" value="' + esc(it.target_peserta) + '"></div>' +
+      '<div class="medan"><label>Sasaran peserta (pilihan)</label><input type="number" min="0" name="target_peserta" value="' + esc(it.target_peserta) + '"><span class="bantu">Merit peserta dikira berbanding sasaran ini.</span></div>' +
+      '<div class="medan"><label>Sasaran AJK bertugas (pilihan)</label><input type="number" min="0" name="sasaran_ajk" value="' + esc(it.sasaran_ajk) + '"><span class="bantu">Merit AJK bertugas dikira berbanding sasaran ini.</span></div>' +
     '</div>' +
     '<div class="medan"><label>Entiti jemputan (UKJ / Lajnah)</label><div id="i-terlibat">' + pilihTerlibat(it.lajnah_terlibat, it.entiti_id) + '</div>' +
       '<span class="bantu">Jemputan dipapar dahulu dalam borang Penyertaan rentas entiti. Entiti lain mendapat mata hanya bila benar-benar menyertai.</span></div>' +
@@ -1961,7 +1959,7 @@ PAPARAN.cetak = {
 };
 
 function barisCetak(r, nama) {
-  return '<tr><td>' + esc(nama) + '</td><td>' + fmtPeratus(r.pelaksanaan) + '</td><td>' + fmtPeratus(r.keterlibatan) + '</td><td>' + (r.bonus && r.skor !== null ? '+' + Math.round(r.bonus * 1000) / 10 + '%' : '—') + '</td>' +
+  return '<tr><td>' + esc(nama) + '</td><td>' + fmtPeratus(r.pelaksanaan) + '</td><td>' + fmtPeratus(r.keterlibatan) + '</td><td>' + (r.meritJumlah ? r.meritJumlah.toFixed(2) : '—') + '</td>' +
     '<td><b>' + fmtPeratus(r.skor) + '</b> ' + lencanaWarna(r.warna, '') + '</td></tr>';
 }
 
@@ -1979,7 +1977,7 @@ function angkaCetak(k) {
       '<div><span>% Pelaksanaan</span><b>' + fmtPeratus(k.pelaksanaan) + '</b></div>' +
       '<div><span>% Keterlibatan</span><b>' + fmtPeratus(k.keterlibatan) + '</b></div>' +
       '<div><span>Sesi dilaksana</span><b>' + (k.bilSesi || 0) + '</b>' + (k.bilMenunggu ? '<span>' + k.bilMenunggu + ' menunggu semakan</span>' : '') + '</div>' +
-      (k.mataPenyertaan ? '<div><span>Mata Penyertaan</span><b>' + k.mataPenyertaan + '</b><span>bonus +' + Math.round(k.bonus * 1000) / 10 + '%</span></div>' : '') +
+      (k.meritJumlah ? '<div><span>Merit penyertaan</span><b>' + k.meritJumlah.toFixed(2) + '</b><span>peserta ' + (k.meritPeserta || 0).toFixed(2) + ' · AJK ' + (k.meritAjk || 0).toFixed(2) + '</span></div>' : '') +
     '</div>';
 }
 
