@@ -921,14 +921,48 @@ function skrinMenunggu(kad) {
 }
 </script>
 
-  <script>
+  <style>
+/* v12.3: tema dashboard midnight black, electric blue, sunset orange. Semua peraturan berskop .dash-midnight. */
+.dash-midnight { --midnight: #0a0d1a; --midnight-2: #111729; --biru: #1e6bff; --biru-e: #00b4ff; --navy: #1e6bff; --oren: #ff7a2e; --oren-2: #ff5a3c; --teks: #e8eefc; --teks-2: #8b96b3; --sempadan: rgba(120,160,255,.18); background: radial-gradient(circle at 12% 0%, rgba(30,107,255,.22), transparent 38%), radial-gradient(circle at 92% 12%, rgba(255,90,60,.16), transparent 34%), linear-gradient(180deg, #0a0d1a, #05070e 80%); color: var(--teks); border-radius: 24px; padding: 20px; }
+.dash-midnight .penapis select, .dash-midnight .penapis input { background: rgba(255,255,255,.05); color: var(--teks); border: 1px solid var(--sempadan); border-radius: 12px; padding: 8px 12px; transition: box-shadow .25s ease, border-color .25s ease; }
+.dash-midnight .penapis select:hover, .dash-midnight .penapis input:hover { border-color: var(--biru-e); box-shadow: 0 0 18px -4px rgba(0,180,255,.6); }
+.dash-midnight .penapis select option { background: #0c1224; }
+.dash-midnight .kad { background: rgba(255,255,255,.05); border: 1px solid var(--sempadan); color: var(--teks); border-radius: 22px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: none; transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
+.dash-midnight .kad:hover { transform: translateY(-3px); border-color: rgba(0,180,255,.45); box-shadow: 0 0 28px -4px rgba(30,107,255,.6); }
+.dash-midnight h3 { color: var(--teks); }
+.dash-midnight .kecil, .dash-midnight .kad .sub, .dash-midnight .kad-angka .label { color: var(--teks-2); }
+.dash-midnight .kad-angka .nilai { color: var(--teks); }
+.dash-midnight .kad-angka.utama-navy { background: linear-gradient(140deg, rgba(255,122,46,.95), rgba(255,90,60,.75)); color: #1a0d05; border-color: rgba(255,180,120,.5); box-shadow: 0 0 22px -4px rgba(255,122,46,.7); }
+.dash-midnight .kad-angka.utama-navy .label, .dash-midnight .kad-angka.utama-navy .nilai, .dash-midnight .kad-angka.utama-navy .sub { color: #1a0d05; }
+.dash-midnight .kad-angka.utama-navy .ikon-bulat { background: #1a0d05; color: var(--oren); }
+.dash-midnight .tag.navy { background: var(--biru); color: #fff; }
+.dash-midnight .tag.oren { background: var(--oren); color: #1a0d05; }
+.dash-midnight .senarai li { background: rgba(255,255,255,.04); border: 1px solid transparent; color: var(--teks); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.dash-midnight .senarai li:hover { transform: translateX(4px); border-color: rgba(255,122,46,.5); box-shadow: 0 0 22px -4px rgba(255,122,46,.7); }
+.dash-midnight .senarai .nombor { background: var(--biru); color: #fff; }
+.dash-midnight .senarai .tajuk { color: var(--teks); }
+.dash-midnight .kal-grid .hari { color: var(--teks-2); }
+.dash-midnight .kal-grid button { background: rgba(255,255,255,.04); color: var(--teks); border: 0; }
+.dash-midnight .kal-grid button:hover { box-shadow: 0 0 12px rgba(0,180,255,.5); }
+.dash-midnight .kal-grid button.dilaksana { background: var(--biru); color: #fff; }
+.dash-midnight .kal-grid button.dijadual { background: var(--oren); color: #1a0d05; }
+.dash-midnight .kal-grid button.hariini { box-shadow: inset 0 0 0 1.5px var(--biru-e); }
+.dash-midnight .butang.oren { background: linear-gradient(135deg, var(--oren), var(--oren-2)); color: #1a0d05; box-shadow: 0 8px 24px -8px rgba(255,122,46,.8); }
+.dash-midnight .butang.oren:hover { box-shadow: 0 0 26px rgba(255,122,46,.8); }
+.dash-midnight .butang.garis { color: var(--teks); box-shadow: inset 0 0 0 1.5px var(--sempadan); }
+.dash-midnight .tab button { color: var(--teks-2); }
+.dash-midnight .tab button.aktif { color: var(--biru-e); border-bottom-color: var(--oren); }
+.dash-midnight .donut-tengah b { color: var(--teks); }
+.dash-midnight .donut-tengah span, .dash-midnight .kosong { color: var(--teks-2); }
+</style>
+<script>
 // ===================== Dashboard =====================
 var DASH = { penapis: { bulan: 'KUMULATIF', entiti_id: '', dari: '', hingga: '' }, carta: [], tabKedudukan: 'ukj', data: null, tarikhKal: '' };
 
 PAPARAN.utama = {
   tajuk: 'Dashboard KPI',
   render: function (el) {
-    el.innerHTML = '<div class="penapis" id="d-penapis"></div><div id="d-isi"></div>';
+    el.innerHTML = '<div class="dash-midnight"><div class="penapis" id="d-penapis"></div><div id="d-isi"></div></div>';
     lukisPenapisDash();
     return muatDash();
   },
@@ -1056,28 +1090,28 @@ function lukisCarta(d) {
     return;
   }
   Chart.defaults.font.family = "'Plus Jakarta Sans', system-ui, sans-serif";
-  Chart.defaults.color = '#5B6B85';
+  Chart.defaults.color = '#8b96b3';
   var label = d.siri.map(function (s) { return BULAN_PENDEK[Number(s.bulan.slice(5, 7)) - 1]; });
-  var paksi = { grid: { color: '#EEF1F5' }, border: { display: false }, beginAtZero: true };
+  var paksi = { grid: { color: 'rgba(120,160,255,.12)' }, border: { display: false }, beginAtZero: true };
   DASH.carta.push(new Chart($('#c-bar'), {
     type: 'bar',
     data: { labels: label, datasets: [
-      { label: 'Dirancang', data: d.siri.map(function (s) { return s.dirancang; }), backgroundColor: '#1B2B4B', borderRadius: 3, maxBarThickness: 22 },
-      { label: 'Dilaksana', data: d.siri.map(function (s) { return s.dilaksana; }), backgroundColor: '#F5A524', borderRadius: 3, maxBarThickness: 22 },
+      { label: 'Dirancang', data: d.siri.map(function (s) { return s.dirancang; }), backgroundColor: '#1e6bff', borderRadius: 3, maxBarThickness: 22 },
+      { label: 'Dilaksana', data: d.siri.map(function (s) { return s.dilaksana; }), backgroundColor: '#ff7a2e', borderRadius: 3, maxBarThickness: 22 },
     ] },
     options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, border: { display: false } }, y: paksi } },
   }));
   DASH.carta.push(new Chart($('#c-area'), {
     type: 'line',
     data: { labels: label, datasets: [
-      { label: 'Kehadiran', data: d.siri.map(function (s) { return s.hadirPelan; }), borderColor: '#1B2B4B', backgroundColor: 'rgba(27,43,75,.35)', fill: true, tension: .4, pointRadius: 3 },
+      { label: 'Kehadiran', data: d.siri.map(function (s) { return s.hadirPelan; }), borderColor: '#00b4ff', backgroundColor: 'rgba(0,180,255,.25)', fill: true, tension: .4, pointRadius: 3 },
     ] },
     options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, border: { display: false } }, y: paksi } },
   }));
   var skor = d.kad.skor === null || d.kad.skor === undefined ? 0 : Math.max(0, Math.min(1, d.kad.skor));
   DASH.carta.push(new Chart($('#c-donut'), {
     type: 'doughnut',
-    data: { datasets: [{ data: [skor, 1 - skor], backgroundColor: ['#F5A524', '#1B2B4B'], borderWidth: 0 }] },
+    data: { datasets: [{ data: [skor, 1 - skor], backgroundColor: ['#ff7a2e', '#1a2340'], borderWidth: 0 }] },
     options: { cutout: '72%', plugins: { legend: { display: false }, tooltip: { enabled: false } }, events: [] },
   }));
 }
