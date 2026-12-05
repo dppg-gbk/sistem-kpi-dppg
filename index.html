@@ -10,20 +10,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
   :root {
-    --navy: #1B2B4B;
-    --navy-2: #24395F;
-    --navy-3: #2F4A78;
-    --oren: #F5A524;
-    --oren-2: #E08E0B;
-    --latar: #EEF1F5;
-    --kad: #FFFFFF;
-    --teks: #1B2B4B;
-    --teks-2: #5B6B85;
-    --garis: #DCE2EB;
-    --hijau: #2E9E5B;
-    --kuning: #E0A800;
-    --merah: #D64545;
-    --bayang: 0 6px 18px rgba(27, 43, 75, .08);
+    --navy: #1e6bff;
+    --navy-2: #2a5bd7;
+    --navy-3: #00b4ff;
+    --oren: #ff7a2e;
+    --oren-2: #ff5a3c;
+    --latar: #0a0d1a;
+    --kad: #111a2e;
+    --kad-2: #17213a;
+    --kad-3: #1d2945;
+    --teks: #e8eefc;
+    --teks-2: #8b96b3;
+    --garis: rgba(120, 160, 255, .18);
+    --hijau: #34d399;
+    --kuning: #fbbf24;
+    --merah: #f87171;
+    --bayang: 0 10px 30px -12px rgba(0, 0, 0, .6);
     --jejari: 6px;
     --sidebar: 248px;
   }
@@ -41,7 +43,7 @@
   /* ---------- Cangkerang ---------- */
   .aplikasi { display: flex; min-height: 100vh; }
   .sidebar {
-    width: var(--sidebar); flex: 0 0 var(--sidebar); background: var(--navy); color: #fff;
+    width: var(--sidebar); flex: 0 0 var(--sidebar); background: #070a14; color: #fff; border-right: 1px solid var(--garis);
     display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; z-index: 30;
   }
   .jenama-sidebar { display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
@@ -50,12 +52,12 @@
   .jenama-teks span { display: block; font-size: 11px; color: var(--oren); font-weight: 600; letter-spacing: .04em; margin-top: 2px; }
   .profil { padding: 22px 20px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.08); cursor: pointer; }
   .avatar {
-    width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 12px; background: #fff; color: var(--navy);
+    width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 12px; background: linear-gradient(135deg, #00b4ff, #1e6bff); color: #fff;
     display: grid; place-items: center; font-weight: 800; font-size: 26px; box-shadow: 0 0 0 5px rgba(255,255,255,.12);
   }
   .profil-nama { font-weight: 700; font-size: 15px; letter-spacing: .02em; }
   .profil-jawatan { font-size: 12px; opacity: .75; margin-top: 2px; }
-  .profil-entiti { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 700; background: var(--oren); color: var(--navy); padding: 2px 8px; border-radius: 99px; }
+  .profil-entiti { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 700; background: var(--oren); color: #1a0d05; padding: 2px 8px; border-radius: 99px; }
   .menu { list-style: none; margin: 0; padding: 14px 10px; flex: 1; overflow-y: auto; }
   .menu button {
     width: 100%; display: flex; align-items: center; gap: 14px; padding: 11px 14px; border: 0; background: none;
@@ -85,7 +87,7 @@
     padding: 9px 16px; border-radius: 6px; font-weight: 600; font-size: 13px; background: var(--navy); color: #fff;
   }
   .butang:hover { background: var(--navy-2); }
-  .butang.oren { background: var(--oren); color: var(--navy); }
+  .butang.oren { background: var(--oren); color: #1a0d05; }
   .butang.oren:hover { background: var(--oren-2); }
   .butang.garis { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--garis); }
   .butang.garis:hover { box-shadow: inset 0 0 0 1.5px var(--navy-3); }
@@ -99,29 +101,29 @@
   .lencana.HIJAU { color: var(--hijau); background: rgba(46,158,91,.12); }
   .lencana.KUNING { color: #A77C00; background: rgba(224,168,0,.15); }
   .lencana.MERAH { color: var(--merah); background: rgba(214,69,69,.12); }
-  .lencana.KOSONG { color: var(--teks-2); background: #EEF1F5; }
-  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 4px; background: #EEF1F5; color: var(--teks-2); }
-  .tag.oren { background: rgba(245,165,36,.18); color: #9A5F00; }
+  .lencana.KOSONG { color: var(--teks-2); background: var(--kad-3); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 4px; background: var(--kad-3); color: var(--teks-2); }
+  .tag.oren { background: rgba(255,122,46,.18); color: #ffb37a; }
   .tag.navy { background: var(--navy); color: #fff; }
   .amaran-semak { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
 
   .medan { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
   .medan label { font-size: 12px; font-weight: 600; color: var(--teks-2); }
   .medan input, .medan select, .medan textarea {
-    border: 1.5px solid var(--garis); border-radius: 6px; padding: 10px 12px; background: #fff; width: 100%;
+    border: 1.5px solid var(--garis); border-radius: 6px; padding: 10px 12px; background: var(--kad-2); width: 100%;
   }
   .medan input:focus, .medan select:focus, .medan textarea:focus { outline: none; border-color: var(--navy-3); }
   .medan .bantu { font-size: 11px; color: var(--teks-2); }
   .baris-medan { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0 14px; }
-  .suis { display: flex; background: #EEF1F5; border-radius: 8px; padding: 4px; gap: 4px; margin-bottom: 16px; }
+  .suis { display: flex; background: var(--kad-2); border-radius: 8px; padding: 4px; gap: 4px; margin-bottom: 16px; }
   .suis button { flex: 1; border: 0; padding: 9px; border-radius: 6px; background: none; cursor: pointer; font-weight: 600; color: var(--teks-2); }
-  .suis button.aktif { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .suis button.aktif { background: var(--kad-3); color: var(--navy); box-shadow: 0 0 14px -4px rgba(0, 180, 255, .5); }
 
   .penapis { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-  .penapis select { border: 0; background: #fff; box-shadow: var(--bayang); border-radius: 6px; padding: 8px 10px; font-size: 13px; max-width: 220px; }
+  .penapis select { border: 0; background: var(--kad-2); box-shadow: var(--bayang); border-radius: 6px; padding: 8px 10px; font-size: 13px; max-width: 220px; }
 
   .senarai { list-style: none; margin: 0; padding: 0; }
-  .senarai li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #EEF1F5; }
+  .senarai li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--garis); }
   .senarai li:last-child { border-bottom: 0; }
   .senarai .isi { flex: 1; min-width: 0; }
   .senarai .tajuk { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
@@ -131,8 +133,8 @@
   .jadual-bungkus { overflow-x: auto; }
   table.jadual { width: 100%; border-collapse: collapse; font-size: 13px; }
   .jadual th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--teks-2); padding: 8px 10px; border-bottom: 1.5px solid var(--garis); white-space: nowrap; }
-  .jadual td { padding: 10px; border-bottom: 1px solid #EEF1F5; vertical-align: top; }
-  .jadual tr:hover td { background: #FAFBFD; }
+  .jadual td { padding: 10px; border-bottom: 1px solid var(--garis); vertical-align: top; }
+  .jadual tr:hover td { background: rgba(255, 255, 255, .03); }
   .aksi-sel { display: flex; flex-wrap: wrap; gap: 4px; min-width: 110px; }
 
   .tab { display: flex; gap: 4px; border-bottom: 1.5px solid var(--garis); margin-bottom: 16px; overflow-x: auto; }
@@ -141,8 +143,8 @@
 
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 12px 18px; border-radius: 8px; box-shadow: var(--bayang); z-index: 100; max-width: calc(100% - 32px); }
   .toast.ralat { background: var(--merah); }
-  dialog.modal { border: 0; border-radius: 10px; padding: 0; width: min(620px, calc(100% - 24px)); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
-  dialog.modal::backdrop { background: rgba(27,43,75,.45); }
+  dialog.modal { background: var(--kad); color: var(--teks); border: 0; border-radius: 10px; padding: 0; width: min(620px, calc(100% - 24px)); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  dialog.modal::backdrop { background: rgba(0, 0, 0, .6); }
   .modal-kepala { display: flex; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--garis); }
   .modal-kepala h2 { margin: 0; font-size: 16px; flex: 1; }
   .modal-kepala button { border: 0; background: none; font-size: 22px; cursor: pointer; color: var(--teks-2); }
@@ -159,9 +161,9 @@
   .kad-angka .label svg { width: 18px; height: 18px; color: var(--oren); }
   .kad-angka .nilai { font-size: 34px; font-weight: 600; letter-spacing: -.01em; margin-top: 10px; }
   .kad-angka .sub { font-size: 12px; color: var(--teks-2); margin-top: 2px; }
-  .kad-angka.utama-navy { background: var(--navy); color: #fff; }
-  .kad-angka.utama-navy .label, .kad-angka.utama-navy .sub { color: rgba(255,255,255,.75); }
-  .kad-angka.utama-navy .label .ikon-bulat { width: 22px; height: 22px; border-radius: 50%; background: #fff; color: var(--navy); display: grid; place-items: center; }
+  .kad-angka.utama-navy { background: linear-gradient(140deg, var(--oren), var(--oren-2)); color: #1a0d05; box-shadow: 0 0 22px -4px rgba(255, 122, 46, .7); }
+  .kad-angka.utama-navy .label, .kad-angka.utama-navy .sub { color: rgba(26, 13, 5, .75); }
+  .kad-angka.utama-navy .label .ikon-bulat { width: 22px; height: 22px; border-radius: 50%; background: #1a0d05; color: var(--oren); display: grid; place-items: center; }
   .grid-dash {
     display: grid; grid-template-columns: repeat(3, minmax(0,1fr)) minmax(240px, 1fr); gap: 18px;
     grid-template-areas: "bar bar bar donut" "area area kal donut" "adhoc adhoc tunggak tunggak";
@@ -182,14 +184,14 @@
   .kal-grid .hari { color: var(--teks-2); font-weight: 600; padding: 4px 0; }
   .kal-grid button { border: 0; background: none; padding: 6px 0; border-radius: 4px; cursor: pointer; font-size: 11px; color: var(--teks); }
   .kal-grid button.dilaksana { background: var(--navy); color: #fff; font-weight: 700; }
-  .kal-grid button.dijadual { background: var(--oren); color: var(--navy); font-weight: 700; }
+  .kal-grid button.dijadual { background: var(--oren); color: #1a0d05; font-weight: 700; }
   .kal-grid button.hariini { box-shadow: inset 0 0 0 1.5px var(--navy-3); }
   .kal-petunjuk { display: flex; gap: 12px; font-size: 11px; color: var(--teks-2); margin-top: 10px; }
   .kal-petunjuk i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
 
   /* ---------- Log masuk ---------- */
   .log-masuk { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
-  .lm-jenama { background: var(--navy); color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: center; }
+  .lm-jenama { background: linear-gradient(160deg, #0a0d1a, #0c1a3d); color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: center; }
   .lm-jenama h1 { font-size: 48px; font-weight: 800; margin: 0 0 14px; line-height: 1.08; letter-spacing: -.01em; }
   .lm-jenama p { opacity: .78; max-width: 400px; font-size: 15px; }
   .lm-logo { width: 132px; height: 132px; padding: 6px; background: #fff; border-radius: 50%; box-shadow: 0 8px 24px rgba(0,0,0,.25); margin-bottom: 22px; }
@@ -204,8 +206,8 @@
   .atau::before, .atau::after { content: ''; flex: 1; height: 1px; background: var(--garis); }
   .kod-input { letter-spacing: .5em; font-size: 22px !important; text-align: center; font-weight: 700; }
   .cadangan { max-height: 220px; overflow-y: auto; border: 1.5px solid var(--garis); border-radius: 6px; margin-top: 4px; }
-  .cadangan button { display: block; width: 100%; text-align: left; border: 0; background: #fff; padding: 9px 12px; cursor: pointer; border-bottom: 1px solid #EEF1F5; }
-  .cadangan button:hover, .cadangan button.pilih { background: #F3F6FB; }
+  .cadangan button { display: block; width: 100%; text-align: left; border: 0; background: var(--kad-2); padding: 9px 12px; cursor: pointer; border-bottom: 1px solid var(--garis); }
+  .cadangan button:hover, .cadangan button.pilih { background: var(--kad-3); }
   .cadangan small { color: var(--teks-2); display: block; }
 
   /* ---------- Responsif ---------- */
@@ -234,7 +236,7 @@
   }
 
   /* ---------- Cetak ---------- */
-  .cetak-halaman { background: #fff; max-width: 820px; margin: 0 auto; padding: 32px; box-shadow: var(--bayang); }
+  .cetak-halaman { --teks: #1B2B4B; --teks-2: #5B6B85; --garis: #DCE2EB; --navy: #1B2B4B; --navy-2: #24395F; --navy-3: #2F4A78; --oren: #F5A524; background: #fff; color: #1B2B4B; max-width: 820px; margin: 0 auto; padding: 32px; box-shadow: var(--bayang); }
   .cetak-halaman h1 { font-size: 20px; margin: 0; }
   .cetak-jenama { display: flex; align-items: center; gap: 14px; }
   .logo-cetak { width: 64px; height: 64px; flex: 0 0 64px; }
@@ -252,22 +254,22 @@
     .jadual tr { break-inside: avoid; }
   }
   /* v9: lencana menu, pemilih entiti terlibat */
-  .lencana-menu { margin-left: auto; background: var(--oren); color: var(--navy); font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; min-width: 20px; text-align: center; }
+  .lencana-menu { margin-left: auto; background: var(--oren); color: #1a0d05; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; min-width: 20px; text-align: center; }
   .kotak-terlibat { border: 1.5px solid var(--garis); border-radius: 8px; padding: 4px 10px 8px; max-height: 210px; overflow: auto; }
   .grid-entiti { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 2px 8px; }
   .pilih-entiti { display: flex; align-items: center; gap: 6px; font-size: 13px; padding: 3px 0; cursor: pointer; }
   .pilih-entiti input { width: 16px; height: 16px; }
   /* v10: penyertaan rentas entiti */
-  .kotak-serta { border: 1.5px solid var(--garis); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; background: #fff; }
+  .kotak-serta { border: 1.5px solid var(--garis); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; background: var(--kad-2); }
   .kotak-serta summary { cursor: pointer; }
   .senarai-serta { margin: 10px 0 8px; display: grid; gap: 8px; }
-  .baris-serta { border: 1px solid var(--garis); border-radius: 8px; padding: 8px 10px; background: #FAFBFD; }
+  .baris-serta { border: 1px solid var(--garis); border-radius: 8px; padding: 8px 10px; background: var(--kad-3); }
   .serta-kepala { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
   .serta-kepala button { margin-left: auto; padding: 0 8px; }
   .serta-isi { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
   .serta-isi input[type=number] { width: 70px; margin-left: 4px; border: 1.5px solid var(--garis); border-radius: 6px; padding: 4px 6px; }
   .serta-catatan { width: 100%; margin-top: 6px; border: 1.5px solid var(--garis); border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 13px; }
-  .tambah-serta { width: 100%; border: 1.5px dashed var(--garis); border-radius: 8px; padding: 8px; font: inherit; background: #fff; }
+  .tambah-serta { width: 100%; border: 1.5px dashed var(--garis); border-radius: 8px; padding: 8px; font: inherit; background: var(--kad-2); }
 </style>
 
   <script>var API_URL = 'https://script.google.com/macros/s/AKfycbyxS3RX1CqidajiDYVPxlQcMtDVoKAOZmuMsa9KkjcjRUStyfj01BHnyomyfVfi_azBSQ/exec';</script>
@@ -1560,7 +1562,7 @@ PAPARAN.pelan = {
       el.innerHTML = '<div class="penapis">' +
         '<select data-k="entiti_id"' + (bolehCiri('semuaEntiti') ? '' : ' disabled') + '>' + pilihanEntiti(p.entiti_id, { kosong: 'Semua UKJ & Lajnah' }) + '</select>' +
         '<select data-k="status"><option value="">Semua status</option><option value="AKTIF">Aktif</option><option value="BATAL">Dibatalkan</option></select>' +
-        '<label style="display:flex;align-items:center;gap:6px;background:#fff;padding:0 12px;border-radius:6px;box-shadow:var(--bayang);font-size:13px"><input type="checkbox" data-k="semak"' + (p.semak ? ' checked' : '') + '> Perlu disemak sahaja</label>' +
+        '<label style="display:flex;align-items:center;gap:6px;background:var(--kad-2);padding:0 12px;border-radius:6px;box-shadow:var(--bayang);font-size:13px"><input type="checkbox" data-k="semak"' + (p.semak ? ' checked' : '') + '> Perlu disemak sahaja</label>' +
         '<input data-k="cari" placeholder="Cari program…" value="' + esc(p.cari) + '" style="border:0;border-radius:6px;padding:8px 10px;box-shadow:var(--bayang);flex:1;min-width:160px">' +
         '</div><div id="p-isi"></div>';
       $('select[data-k=status]', el).value = p.status;
