@@ -1011,8 +1011,8 @@ function lukisDash(isi, d) {
         '<div><div class="nilai">' + fmtPeratus(k.pelaksanaan) + '</div><div class="sub">' + (k.bilSesi || 0) + ' sesi lulus' + (k.bilMenunggu ? ' · ' + k.bilMenunggu + ' menunggu semakan' : '') + (k.bilItemDikira !== undefined ? ' · ' + k.bilItemDikira + ' item dikira' : '') + '</div></div></div>' +
       '<div class="kad kad-angka"><div class="label">% Keterlibatan ' + IKON_KAD.libat + '</div>' +
         '<div><div class="nilai">' + fmtPeratus(k.keterlibatan) + '</div><div class="sub">' + (k.hadirPelan !== undefined ? k.hadirPelan + ' kehadiran program pelan' : 'Kehadiran vs target') + '</div></div></div>' +
-      '<div class="kad kad-angka"><div class="label">Mata Penyertaan ' + IKON_KAD.menunggu + '</div>' +
-        '<div><div class="nilai">' + mataPaparan + '</div><div class="sub">' + subPenyertaan + '</div></div></div>' +
+      '<div class="kad kad-angka"><div class="label">Merit penyertaan ' + IKON_KAD.menunggu + '</div>' +
+        '<div><div class="nilai">' + meritPaparan.toFixed(2) + '</div><div class="sub">' + subMerit + '</div></div></div>' +
     '</div>' +
     '<div class="grid-dash">' +
       '<div class="kad g-bar"><h3>Dirancang vs Dilaksana<span class="ruang"></span><span class="tag navy">Dirancang</span><span class="tag oren">Dilaksana</span></h3><div class="carta"><canvas id="c-bar"></canvas></div></div>' +
