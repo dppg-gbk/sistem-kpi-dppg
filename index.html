@@ -1993,8 +1993,8 @@ function angkaCetak(k) {
 
 function notaCetak() {
   return '<p style="font-size:10px;color:var(--teks-2);margin-top:18px">Skor KPI = ' + Math.round(KEADAAN.tetapan.BERAT_PELAKSANAAN * 100) + '% pelaksanaan + ' +
-      Math.round(KEADAAN.tetapan.BERAT_KETERLIBATAN * 100) + '% keterlibatan, ditambah bonus penyertaan rentas entiti (maks +' + Math.round((KEADAAN.tetapan.BONUS_MAKS || 0.1) * 100) + '%, skor maks 100%). Hanya laporan yang telah diluluskan dikira. ' +
-      'Pelaksanaan dikira pro-rata sehingga tarikh laporan.</p>';
+      Math.round(KEADAAN.tetapan.BERAT_KETERLIBATAN * 100) + '% keterlibatan. Merit penyertaan dipaparkan berasingan dan tidak mengubah Skor KPI. ' +
+      'Hanya laporan yang telah diluluskan dikira. Pelaksanaan dikira pro-rata sehingga tarikh laporan.</p>';
 }
 
 // Laporan satu UKJ / Lajnah: ringkasan, setiap program dengan capaian, sesi dilaksana, tertunggak.
