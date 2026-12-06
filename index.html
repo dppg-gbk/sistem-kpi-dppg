@@ -250,6 +250,7 @@
   .cetak-angka div { border: 1px solid var(--garis); border-radius: 6px; padding: 10px; }
   .cetak-angka b { display: block; font-size: 22px; }
   .cetak-angka span { font-size: 11px; color: var(--teks-2); }
+  @media (max-width: 600px) { .cetak-angka { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cetak-halaman { padding: 18px; } }
   @media print {
     @page { size: A4; margin: 14mm; }
     body { background: #fff; }
@@ -257,6 +258,7 @@
     .kandungan { padding: 0; }
     .cetak-halaman { box-shadow: none; padding: 0; max-width: none; }
     .jadual tr { break-inside: avoid; }
+    .jadual-bungkus { overflow: visible; }
   }
   /* v9: lencana menu, pemilih entiti terlibat */
   .lencana-menu { margin-left: auto; background: var(--oren); color: #1a0d05; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; min-width: 20px; text-align: center; }
@@ -2003,27 +2005,27 @@ function htmlCetakEntiti(d) {
     kepalaCetak(d, 'Laporan KPI ' + esc(e.nama)) +
     angkaCetak(d.kad) +
     '<h2>Program (' + d.program.length + ')</h2>' +
-    (d.program.length ? '<table class="jadual"><thead><tr><th>Program</th><th>Target</th><th>Dilaksana</th><th>Capaian</th></tr></thead><tbody>' +
+    (d.program.length ? '<div class="jadual-bungkus"><table class="jadual"><thead><tr><th>Program</th><th>Target</th><th>Dilaksana</th><th>Capaian</th></tr></thead><tbody>' +
       d.program.map(function (p) {
         return '<tr><td>' + esc(p.nama_program) + (p.pemilik ? '' : '<div class="kecil" style="color:var(--teks-2)">Program kongsi · pemilik: ' + esc(kodEntiti(p.entiti_id)) + '</div>') + '</td>' +
           '<td>' + esc(labelJenis(p)) + '</td><td>' + dilaksana(p) + '</td><td style="white-space:nowrap">' + capai(p) + '</td></tr>';
-      }).join('') + '</tbody></table>' : '<p>Tiada program.</p>') +
+      }).join('') + '</tbody></table></div>' : '<p>Tiada program.</p>') +
     '<h2>Sesi dilaksana (' + d.sesi.length + ')</h2>' +
-    (d.sesi.length ? '<table class="jadual"><thead><tr><th>Tarikh</th><th>Program</th><th>Lokasi</th><th>Hadir</th><th>Dilapor oleh</th></tr></thead><tbody>' +
+    (d.sesi.length ? '<div class="jadual-bungkus"><table class="jadual"><thead><tr><th>Tarikh</th><th>Program</th><th>Lokasi</th><th>Hadir</th><th>Dilapor oleh</th></tr></thead><tbody>' +
       d.sesi.map(function (s) {
         return '<tr><td style="white-space:nowrap">' + tarikhPaparan(s.tarikh) + '</td><td>' + esc(s.nama) + '</td>' +
           '<td>' + esc(s.lokasi || '—') + '</td><td>' + esc(s.jumlah_hadir === '' ? '—' : s.jumlah_hadir) + '</td><td>' + esc(s.penghantar_nama || '—') + '</td></tr>';
-      }).join('') + '</tbody></table>' : '<p>Tiada sesi diluluskan dalam tempoh ini.</p>') +
+      }).join('') + '</tbody></table></div>' : '<p>Tiada sesi diluluskan dalam tempoh ini.</p>') +
     '<h2>Penyertaan rentas entiti (' + (d.penyertaan || []).length + ' sesi)</h2>' +
-    ((d.penyertaan || []).length ? '<table class="jadual"><thead><tr><th>Tarikh</th><th>Program</th><th>Pemilik</th><th>Peserta</th><th>AJK</th><th>Merit</th></tr></thead><tbody>' +
+    ((d.penyertaan || []).length ? '<div class="jadual-bungkus"><table class="jadual"><thead><tr><th>Tarikh</th><th>Program</th><th>Pemilik</th><th>Peserta</th><th>AJK</th><th>Merit</th></tr></thead><tbody>' +
       d.penyertaan.map(function (p) {
         return '<tr><td style="white-space:nowrap">' + tarikhPaparan(p.tarikh) + '</td><td>' + esc(p.nama) + '</td><td>' + esc(kodEntiti(p.pemilik)) + '</td>' +
           '<td>' + (p.peserta || '—') + '</td><td>' + (p.ajk || '—') + '</td><td>' + (p.merit ? p.merit.toFixed(2) : '—') + '</td></tr>';
-      }).join('') + '</tbody></table>' : '<p>Tiada penyertaan dalam program entiti lain dalam tempoh ini.</p>') +
+      }).join('') + '</tbody></table></div>' : '<p>Tiada penyertaan dalam program entiti lain dalam tempoh ini.</p>') +
     '<h2>Program tertunggak (' + d.tertunggak.length + ')</h2>' +
-    (d.tertunggak.length ? '<table class="jadual"><thead><tr><th>Program</th><th>Status</th><th>Capaian</th></tr></thead><tbody>' +
+    (d.tertunggak.length ? '<div class="jadual-bungkus"><table class="jadual"><thead><tr><th>Program</th><th>Status</th><th>Capaian</th></tr></thead><tbody>' +
       d.tertunggak.map(function (t) { return '<tr><td>' + esc(t.nama_program) + '</td><td>' + esc(t.sebab) + '</td><td>' + fmtPeratus(t.peratus) + '</td></tr>'; }).join('') +
-      '</tbody></table>' : '<p>Tiada.</p>') +
+      '</tbody></table></div>' : '<p>Tiada.</p>') +
     notaCetak() +
   '</div>';
 }
@@ -2033,12 +2035,12 @@ function htmlCetak(d) {
   return '<div class="cetak-halaman">' +
     kepalaCetak(d, 'Laporan KPI UKJ &amp; Lajnah') +
     angkaCetak(d.kad) +
-    '<h2>UKJ</h2><table class="jadual">' + kepala + '<tbody>' + d.kedudukan.ukj.map(function (r) { return barisCetak(r, r.nama); }).join('') + '</tbody></table>' +
-    '<h2>Lajnah / Jabatan</h2><table class="jadual">' + kepala + '<tbody>' + d.kedudukan.lajnah.map(function (r) { return barisCetak(r, r.nama); }).join('') + '</tbody></table>' +
+    '<h2>UKJ</h2><div class="jadual-bungkus"><table class="jadual">' + kepala + '<tbody>' + d.kedudukan.ukj.map(function (r) { return barisCetak(r, r.nama); }).join('') + '</tbody></table></div>' +
+    '<h2>Lajnah / Jabatan</h2><div class="jadual-bungkus"><table class="jadual">' + kepala + '<tbody>' + d.kedudukan.lajnah.map(function (r) { return barisCetak(r, r.nama); }).join('') + '</tbody></table></div>' +
     '<h2>Program tertunggak (' + d.tertunggak.length + ')</h2>' +
-    (d.tertunggak.length ? '<table class="jadual"><thead><tr><th>Program</th><th>Entiti</th><th>Status</th><th>Capaian</th></tr></thead><tbody>' +
+    (d.tertunggak.length ? '<div class="jadual-bungkus"><table class="jadual"><thead><tr><th>Program</th><th>Entiti</th><th>Status</th><th>Capaian</th></tr></thead><tbody>' +
       d.tertunggak.map(function (t) { return '<tr><td>' + esc(t.nama_program) + '</td><td>' + esc(kodEntiti(t.entiti_id)) + '</td><td>' + esc(t.sebab) + '</td><td>' + fmtPeratus(t.peratus) + '</td></tr>'; }).join('') +
-      '</tbody></table>' : '<p>Tiada.</p>') +
+      '</tbody></table></div>' : '<p>Tiada.</p>') +
     notaCetak() +
   '</div>';
 }
