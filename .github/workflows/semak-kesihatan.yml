@@ -17,6 +17,9 @@ permissions:
   issues: write
 
 env:
+  # Akaun GitHub yang di-assign pada Issue amaran (dipisah koma). GitHub sentiasa emel orang yang di-assign,
+  # walaupun mereka tidak "Watch" repo ini. Mesti kolaborator repo.
+  PENERIMA_AMARAN: anwarnursi
   API_URL: https://script.google.com/macros/s/AKfycbyxS3RX1CqidajiDYVPxlQcMtDVoKAOZmuMsa9KkjcjRUStyfj01BHnyomyfVfi_azBSQ/exec
 
 jobs:
@@ -60,6 +63,7 @@ jobs:
             if (terbuka.length) return; // sudah dimaklumkan
             await github.rest.issues.create({
               owner, repo, labels: [LABEL],
+              assignees: (process.env.PENERIMA_AMARAN || '').split(',').map(s => s.trim()).filter(Boolean),
               title: (process.env.UJI === 'true' ? '[UJIAN — abaikan] ' : '') + 'Sistem KPI tidak boleh digunakan — semakan kesihatan gagal',
               body: [
                 'Semakan automatik gagal 3 kali berturut-turut. Respons terakhir:',
