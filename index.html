@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>try { if (localStorage.getItem('kpi_tema') === 'terang') document.documentElement.dataset.tema = 'terang'; } catch (e) {}</script>
   <style>
   :root {
     --navy: #1e6bff;
@@ -29,6 +30,26 @@
     --jejari: 6px;
     --sidebar: 248px;
   }
+  /* v12.10: mod terang (pilihan pengguna, disimpan dalam peranti). Sidebar & panel jenama log masuk kekal gelap. */
+  html[data-tema="terang"] {
+    --latar: #f4f6fb;
+    --kad: #ffffff;
+    --kad-2: #f0f3f9;
+    --kad-3: #e4e9f3;
+    --teks: #1b2b4b;
+    --teks-2: #5b6b85;
+    --garis: rgba(27, 43, 75, .14);
+    --navy-2: #1957d6;
+    --navy-3: #0b63c9;
+    --hijau: #15803d;
+    --kuning: #a16207;
+    --merah: #dc2626;
+    --bayang: 0 8px 24px -14px rgba(27, 43, 75, .35);
+    color-scheme: light;
+  }
+  html[data-tema="terang"] .jadual tr:hover td { background: rgba(27, 43, 75, .04); }
+  html[data-tema="terang"] .tag.oren { color: #b4530f; }
+  html[data-tema="terang"] .sidebar { border-right-color: transparent; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
@@ -72,6 +93,8 @@
   .menu button.aktif { background: var(--navy-2); color: #fff; box-shadow: inset 3px 0 0 var(--oren); }
   .menu svg { width: 18px; height: 18px; flex: 0 0 18px; }
   .sidebar-kaki { padding: 14px 20px 20px; font-size: 11px; opacity: .55; }
+  .butang-tema { margin: 12px 20px 0; padding: 8px 12px; display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,.14); border-radius: var(--jejari); background: rgba(255,255,255,.04); color: rgba(255,255,255,.85); cursor: pointer; font-size: 13px; font-weight: 600; }
+  .butang-tema:hover { background: rgba(255,255,255,.09); color: #fff; }
 
   .utama { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .bar-atas {
@@ -100,6 +123,12 @@
   .butang.kecil { padding: 5px 10px; font-size: 12px; }
   .butang.besar { padding: 13px 22px; font-size: 15px; width: 100%; }
   .butang[disabled] { opacity: .55; cursor: wait; }
+  /* v12.10: butang tindakan baris — ikon sahaja, saiz seragam; label tersembunyi (tooltip & pembaca skrin). */
+  .butang.ikon { position: relative; width: 32px; height: 32px; padding: 0; gap: 0; flex: 0 0 auto; text-decoration: none; }
+  .butang.ikon svg { width: 16px; height: 16px; flex: 0 0 16px; }
+  .butang.ikon .label-butang { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .butang.ikon.bernombor { width: auto; padding: 0 9px; gap: 4px; }
+  .butang.ikon .nombor-gambar { font-size: 12px; font-weight: 700; }
 
   .lencana { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
   .lencana::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
@@ -140,7 +169,7 @@
   .jadual th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--teks-2); padding: 8px 10px; border-bottom: 1.5px solid var(--garis); white-space: nowrap; }
   .jadual td { padding: 10px; border-bottom: 1px solid var(--garis); vertical-align: top; }
   .jadual tr:hover td { background: rgba(255, 255, 255, .03); }
-  .aksi-sel { display: flex; flex-wrap: wrap; gap: 4px; min-width: 110px; }
+  .aksi-sel { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; }
 
   .tab { display: flex; gap: 4px; border-bottom: 1.5px solid var(--garis); margin-bottom: 16px; overflow-x: auto; }
   .tab button { border: 0; background: none; padding: 10px 14px; cursor: pointer; font-weight: 600; color: var(--teks-2); border-bottom: 2.5px solid transparent; margin-bottom: -1.5px; white-space: nowrap; }
@@ -301,6 +330,7 @@
           <span class="profil-entiti" id="profil-entiti"></span>
         </div>
         <ul class="menu" id="menu"></ul>
+        <button type="button" class="butang-tema" id="butang-tema"></button>
         <div class="sidebar-kaki">Sistem KPI UKJ &amp; Lajnah · DPPG Gombak</div>
       </aside>
       <div class="latar-laci" id="latar-laci"></div>
@@ -416,6 +446,10 @@ function tarikhPaparan(t) {
   var p = String(t).slice(0, 10).split('-');
   if (p.length < 3) return t;
   return Number(p[2]) + ' ' + BULAN_PENDEK[Number(p[1]) - 1] + ' ' + p[0];
+}
+// v12.10: program berbilang hari → "mula – tamat".
+function tarikhJulatPaparan(mula, tamat) {
+  return tamat && tamat !== mula ? tarikhPaparan(mula) + ' – ' + tarikhPaparan(tamat) : tarikhPaparan(mula);
 }
 function bulanPaparan(ym) { var p = ym.split('-'); return BULAN_PENUH[Number(p[1]) - 1] + ' ' + p[0]; }
 function senaraiBulan() {
@@ -648,6 +682,75 @@ function kecilkanGambar(fail) {
   });
 }
 
+// v12.10: sehingga 4 gambar setiap laporan (gambar + pautan post dikira bersama).
+var GAMBAR_MAKS = 4;
+function kecilkanSemuaGambar(senarai) {
+  var fail = Array.prototype.slice.call(senarai || []);
+  var cap = Date.now();
+  return Promise.all(fail.map(kecilkanGambar)).then(function (gs) {
+    return gs.map(function (g, i) { g.nama = 'laporan-' + cap + '-' + (i + 1) + '.jpg'; return g; });
+  });
+}
+
+function senaraiPautanGambar(s) {
+  return String(s === null || s === undefined ? '' : s).split(/\r?\n/).map(function (x) { return x.trim(); })
+    .filter(function (x) { return /^https?:\/\/\S+$/i.test(x); });
+}
+
+function butangGambar(s) {
+  var p = senaraiPautanGambar(s);
+  if (!p.length) return '';
+  return '<div class="aksi-sel">' + p.map(function (u, i) {
+    var label = 'Gambar ' + (i + 1);
+    return '<a class="butang kecil garis ikon bernombor" href="' + esc(u) + '" target="_blank" rel="noopener" title="' + label + '" aria-label="' + label + '">' +
+      ikonAksi('gambar') + '<span class="nombor-gambar" aria-hidden="true">' + (i + 1) + '</span><span class="label-butang">' + label + '</span></a>';
+  }).join('') + '</div>';
+}
+
+// v12.10: ikon SVG garis untuk butang tindakan (seragam di semua peranti, tidak bergantung pada emoji).
+function ikonAksi(nama) {
+  var laluan = {
+    lulus: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    tolak: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    kapsyen: '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+    lapor: '<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',
+    jemputan: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5a3 3 0 010 6M21 20c0-2.6-1.6-4.8-4-5.6"/>',
+    gambar: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5L5 20"/>',
+  }[nama];
+  return laluan ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + laluan + '</svg>' : '';
+}
+
+// v12.10: butang tindakan baris — ikon sahaja; label untuk tooltip (title) dan pembaca skrin.
+function butangAksi(ikon, label, kelas, atribut) {
+  return '<button type="button" class="butang kecil ikon' + (kelas ? ' ' + kelas : '') + '" ' + (atribut || '') +
+    ' title="' + esc(label) + '" aria-label="' + esc(label) + '">' + ikonAksi(ikon) +
+    '<span class="label-butang">' + esc(label) + '</span></button>';
+}
+
+// v12.10: mod terang/gelap — disimpan dalam peranti (localStorage). Lalai: gelap.
+function temaSemasa() {
+  try { return localStorage.getItem('kpi_tema') === 'terang' ? 'terang' : 'gelap'; } catch (e) { return 'gelap'; }
+}
+
+function tetapkanTema(tema) {
+  if (tema === 'terang') document.documentElement.dataset.tema = 'terang';
+  else delete document.documentElement.dataset.tema;
+  try { localStorage.setItem('kpi_tema', tema === 'terang' ? 'terang' : 'gelap'); } catch (e) {}
+}
+
+function lukisButangTema() {
+  var b = $('#butang-tema');
+  if (!b) return;
+  var terang = temaSemasa() === 'terang';
+  b.innerHTML = '<span aria-hidden="true">' + (terang ? '☾' : '☀') + '</span> ' + (terang ? 'Mod gelap' : 'Mod terang');
+  b.onclick = function () {
+    tetapkanTema(terang ? 'gelap' : 'terang');
+    lukisButangTema();
+    if (KEADAAN.halaman === 'utama') navigasi('utama'); // lukis semula carta dengan warna tema
+  };
+}
+
 // ---------- Cangkerang & navigasi ----------
 function binaCangkerang() {
   var akar = $('#akar');
@@ -663,6 +766,7 @@ function binaCangkerang() {
   $('#butang-menu').onclick = function () { $('#aplikasi').classList.toggle('laci-buka'); };
   $('#latar-laci').onclick = function () { $('#aplikasi').classList.remove('laci-buka'); };
   $('#profil').onclick = bukaProfil;
+  lukisButangTema();
 }
 
 function lukisMenu() {
@@ -963,10 +1067,23 @@ function skrinMenunggu(kad) {
 .dash-midnight .tab button.aktif { color: var(--biru-e); border-bottom-color: var(--oren); }
 .dash-midnight .donut-tengah b { color: var(--teks); }
 .dash-midnight .donut-tengah span, .dash-midnight .kosong { color: var(--teks-2); }
+/* v12.10: mod terang dashboard — kad putih, teks navy; aksen biru/oren kekal. */
+html[data-tema="terang"] .dash-midnight { --teks: #1b2b4b; --teks-2: #5b6b85; --sempadan: rgba(27,43,75,.12); --biru-e: #0b63c9; background: radial-gradient(circle at 12% 0%, rgba(30,107,255,.08), transparent 38%), radial-gradient(circle at 92% 12%, rgba(255,90,60,.07), transparent 34%), #eef2f9; }
+html[data-tema="terang"] .dash-midnight .kad:not(.utama-navy) { background: #ffffff; box-shadow: 0 8px 24px -16px rgba(27,43,75,.35); }
+html[data-tema="terang"] .dash-midnight .kad:not(.utama-navy):hover { box-shadow: 0 10px 28px -12px rgba(30,107,255,.35); }
+html[data-tema="terang"] .dash-midnight .penapis select, html[data-tema="terang"] .dash-midnight .penapis input, html[data-tema="terang"] .dash-midnight .penapis select option { background: #ffffff; }
+html[data-tema="terang"] .dash-midnight .senarai li, html[data-tema="terang"] .dash-midnight .kal-grid button { background: #f0f3f9; }
 </style>
 <script>
 // ===================== Dashboard =====================
 var DASH = { penapis: { bulan: 'KUMULATIF', entiti_id: '', dari: '', hingga: '' }, carta: [], tabKedudukan: 'ukj', data: null, tarikhKal: '' };
+
+// v12.10: warna teks/grid carta ikut tema (Chart.js tidak membaca pembolehubah CSS).
+function warnaCarta() {
+  return temaSemasa() === 'terang'
+    ? { teks: '#5b6b85', grid: 'rgba(27,43,75,.10)', trek: '#e4e9f3' }
+    : { teks: '#8b96b3', grid: 'rgba(120,160,255,.12)', trek: '#1a2340' };
+}
 
 PAPARAN.utama = {
   tajuk: 'Dashboard KPI',
@@ -1099,9 +1216,10 @@ function lukisCarta(d) {
     return;
   }
   Chart.defaults.font.family = "'Plus Jakarta Sans', system-ui, sans-serif";
-  Chart.defaults.color = '#8b96b3';
+  var w = warnaCarta();
+  Chart.defaults.color = w.teks;
   var label = d.siri.map(function (s) { return BULAN_PENDEK[Number(s.bulan.slice(5, 7)) - 1]; });
-  var paksi = { grid: { color: 'rgba(120,160,255,.12)' }, border: { display: false }, beginAtZero: true };
+  var paksi = { grid: { color: w.grid }, border: { display: false }, beginAtZero: true };
   DASH.carta.push(new Chart($('#c-bar'), {
     type: 'bar',
     data: { labels: label, datasets: [
@@ -1120,7 +1238,7 @@ function lukisCarta(d) {
   var skor = d.kad.skor === null || d.kad.skor === undefined ? 0 : Math.max(0, Math.min(1, d.kad.skor));
   DASH.carta.push(new Chart($('#c-donut'), {
     type: 'doughnut',
-    data: { datasets: [{ data: [skor, 1 - skor], backgroundColor: ['#ff7a2e', '#1a2340'], borderWidth: 0 }] },
+    data: { datasets: [{ data: [skor, 1 - skor], backgroundColor: ['#ff7a2e', w.trek], borderWidth: 0 }] },
     options: { cutout: '72%', plugins: { legend: { display: false }, tooltip: { enabled: false } }, events: [] },
   }));
 }
@@ -1288,7 +1406,8 @@ PAPARAN.hantar = {
               '<span class="bantu" style="display:block;margin:-4px 0 12px">Program ini akan ditambah ke pelan sebagai item <b>Sekali</b> milik entiti anda.</span>' +
             '</div>' +
             '<div class="baris-medan">' +
-              '<div class="medan"><label>Tarikh</label><input type="date" name="tarikh" max="' + KEADAAN.hariIni + '" value="' + KEADAAN.hariIni + '" required></div>' +
+              '<div class="medan"><label>Tarikh mula</label><input type="date" name="tarikh" max="' + KEADAAN.hariIni + '" value="' + KEADAAN.hariIni + '" required></div>' +
+              '<div class="medan"><label>Tarikh tamat</label><input type="date" name="tarikh_tamat" max="' + KEADAAN.hariIni + '"><span class="bantu">Kosong = program sehari</span></div>' +
               '<div class="medan" id="h-hadir"><label>Peserta (entiti anda)</label><input type="number" name="jumlah_hadir" min="0" inputmode="numeric" placeholder="0"></div>' +
               '<div class="medan" id="h-ajk"><label>AJK bertugas (entiti anda)</label><input type="number" name="ajk_pemilik" min="0" inputmode="numeric" placeholder="0"></div>' +
               '<div class="medan" id="h-kuantiti" hidden><label>Kuantiti dicapai</label><input type="number" name="kuantiti" min="0" step="any" inputmode="decimal"></div>' +
@@ -1296,7 +1415,8 @@ PAPARAN.hantar = {
             '<label id="h-siap" hidden style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><input type="checkbox" name="siap"> Tugasan ini telah siap</label>' +
             '<div class="medan"><label>Lokasi</label><input name="lokasi" placeholder="cth: Dewan Serbaguna Taman Melawati"></div>' +
             '<div class="medan"><label>Catatan ringkas</label><textarea name="catatan" rows="3" placeholder="Apa yang dibuat, pencapaian, isu…"></textarea></div>' +
-            '<div class="medan"><label id="h-gambar-label">Gambar (pilihan)</label><input type="file" accept="image/*" id="h-gambar">' +
+            '<div class="medan"><label id="h-gambar-label">Gambar (pilihan)</label><input type="file" accept="image/*" id="h-gambar" multiple>' +
+              '<span class="bantu" id="h-gambar-bil">Boleh pilih sehingga 4 gambar sekali gus (maksimum 4 gambar/pautan bagi setiap laporan).</span>' +
               '<span class="bantu">Atau tampal pautan post FB/IG:</span><input name="gambar_url" placeholder="https://…"></div>' +
             '<details class="kotak-serta" id="h-serta-bungkus"><summary><b>Penyertaan rentas entiti</b> <span class="kecil">(pilihan) — UKJ/Lajnah lain yang hantar peserta, bantu persiapan atau hadir mesyuarat</span></summary><div id="h-serta"></div></details>' +
             '<label style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><input type="checkbox" id="h-cw"> Jana copywriting media sosial selepas hantar</label>' +
@@ -1341,24 +1461,30 @@ PAPARAN.hantar = {
       $('#h-terlibat').onchange = lukisSerta;
       lukisTerlibat();
       setBaru(baru || !bolehHantar.length);
+      $('#h-gambar').onchange = function () {
+        var n = this.files.length;
+        if (n > GAMBAR_MAKS) { toast('Maksimum ' + GAMBAR_MAKS + ' gambar bagi setiap laporan.', 'ralat'); this.value = ''; n = 0; }
+        $('#h-gambar-bil').textContent = n ? n + ' gambar dipilih (maksimum ' + GAMBAR_MAKS + ').' : 'Boleh pilih sehingga 4 gambar sekali gus (maksimum 4 gambar/pautan bagi setiap laporan).';
+      };
       $('#f-lapor').onsubmit = function (ev) {
         ev.preventDefault();
         var b = $('button[type=submit]', ev.target);
         var data = nilaiBorang(ev.target);
-        var input = { tarikh: data.tarikh, jumlah_hadir: data.jumlah_hadir, ajk_pemilik: data.ajk_pemilik, kuantiti: data.kuantiti, siap: data.siap, lokasi: data.lokasi, catatan: data.catatan, gambar_url: data.gambar_url,
+        var input = { tarikh: data.tarikh, tarikh_tamat: data.tarikh_tamat, jumlah_hadir: data.jumlah_hadir, ajk_pemilik: data.ajk_pemilik, kuantiti: data.kuantiti, siap: data.siap, lokasi: data.lokasi, catatan: data.catatan, gambar_url: data.gambar_url,
           penyertaan: bacaPenyertaan($('#h-serta')) };
         if (baru) {
           if (!String(data.nama_program || '').trim()) { toast('Nama program wajib diisi.', 'ralat'); return; }
-          if (!$('#h-gambar').files[0] && !String(data.gambar_url || '').trim()) { toast('Gambar atau pautan post wajib untuk Program baharu.', 'ralat'); return; }
+          if (!$('#h-gambar').files.length && !String(data.gambar_url || '').trim()) { toast('Gambar atau pautan post wajib untuk Program baharu.', 'ralat'); return; }
           input.program_baru = { nama_program: data.nama_program, entiti_id: data.entiti_id, target_peserta: data.target_peserta, lajnah_terlibat: bacaTerlibat($('#h-terlibat')) };
         } else {
           if (!data.item_id) { toast('Sila pilih program.', 'ralat'); return; }
           input.item_id = data.item_id;
         }
+        if ($('#h-gambar').files.length + senaraiPautanGambar(data.gambar_url).length > GAMBAR_MAKS) { toast('Maksimum ' + GAMBAR_MAKS + ' gambar/pautan bagi setiap laporan.', 'ralat'); return; }
         var cw = $('#h-cw').checked;
         b.disabled = true; b.textContent = 'Menghantar…';
-        kecilkanGambar($('#h-gambar').files[0]).then(function (g) {
-          return apiT('apiHantarLaporan', input, g);
+        kecilkanSemuaGambar($('#h-gambar').files).then(function (g) {
+          return apiT('apiHantarLaporan', input, g.length ? g : null);
         }).then(function (l) {
           toast('Laporan dihantar dan menunggu semakan. Terima kasih!');
           LAPORAN.items = null;
@@ -1379,7 +1505,7 @@ function labelJenis(it) {
     if (setiap > 1) return bil + 'x setiap ' + setiap + ' ' + u;
     return bil + 'x ' + (unit[it.kekerapan_unit] || '');
   }
-  if (it.jenis === 'SEKALI') return 'Sekali · ' + tarikhPaparan(it.tarikh_sasaran);
+  if (it.jenis === 'SEKALI') return 'Sekali · ' + tarikhJulatPaparan(it.tarikh_sasaran, it.tarikh_tamat);
   if (it.jenis === 'SIAP') return 'Siap · ' + tarikhPaparan(it.tarikh_sasaran);
   if (it.jenis === 'KUANTITI') return 'Target ' + it.target_kuantiti + ' ' + (it.kuantiti_unit === 'JUMLAH' ? '(jumlah)' : unit[it.kuantiti_unit]);
   return it.jenis;
@@ -1403,12 +1529,12 @@ function lukisJadualLaporan(isi, senarai, opsyen) {
   isi.innerHTML = '<div class="kad"><div class="jadual-bungkus"><table class="jadual"><thead><tr><th>Tarikh</th><th>Program</th><th>Entiti</th><th>Hadir</th><th>Status</th>' +
     (opsyen.penghantar ? '<th>Penghantar</th>' : '') + '<th></th></tr></thead><tbody>' +
     senarai.map(function (l) {
-      return '<tr><td style="white-space:nowrap">' + tarikhPaparan(l.tarikh) + '</td>' +
+      return '<tr><td style="white-space:nowrap">' + tarikhJulatPaparan(l.tarikh, l.tarikh_tamat) + '</td>' +
         '<td><b>' + esc(l.nama_program) + '</b>' +
           (l.catatan ? '<div class="kecil" style="color:var(--teks-2)">' + esc(l.catatan) + '</div>' : '') +
           (l.lokasi ? '<div class="kecil" style="color:var(--teks-2)">📍 ' + esc(l.lokasi) + '</div>' : '') +
           (l.penyertaan && l.penyertaan.length ? '<div class="kecil" style="color:var(--navy2)">🤝 Penyertaan: ' + esc(ringkasPenyertaan(l.penyertaan)) + '</div>' : '') +
-          (/^https?:\/\//i.test(String(l.gambar_url).trim()) ? '<div><a href="' + esc(l.gambar_url) + '" target="_blank" rel="noopener">Lihat gambar</a></div>' : '') + '</td>' +
+          butangGambar(l.gambar_url) + '</td>' +
         '<td>' + esc(kodEntiti(l.entiti_id)) + '</td>' +
         '<td>' + (l.jenis_item === 'KUANTITI' ? esc(l.kuantiti) + ' (kuantiti)' + (l.jumlah_hadir !== '' ? '<div class="kecil">' + esc(l.jumlah_hadir) + ' hadir</div>' : '')
           : l.jenis_item === 'SIAP' ? (String(l.siap).toUpperCase() === 'TRUE' ? 'Siap' : 'Belum siap')
@@ -1417,10 +1543,10 @@ function lukisJadualLaporan(isi, senarai, opsyen) {
           (l.amaran && l.amaran.length ? '<div class="amaran-semak">' + l.amaran.map(function (a) { return '<span class="tag oren" title="Semak sebelum meluluskan">⚠ ' + esc(a) + '</span>'; }).join(' ') + '</div>' : '') + '</td>' +
         (opsyen.penghantar ? '<td>' + esc(l.penghantar_nama) + '<div class="kecil" style="color:var(--teks-2)">' + esc(l.penghantar_jawatan || '') + '</div></td>' : '') +
         '<td><div class="aksi-sel">' +
-          (l.bolehLulus && l.status === 'MENUNGGU' ? '<button class="butang kecil oren" data-lulus="' + esc(l.id) + '">Luluskan</button> ' : '') +
-          (l.bolehLulus && l.status !== 'DITOLAK' ? '<button class="butang kecil bahaya" data-tolak="' + esc(l.id) + '">Tolak</button> ' : '') +
-          (l.bolehEdit ? '<button class="butang kecil garis" data-edit="' + esc(l.id) + '">Edit</button> ' : '') +
-          '<button class="butang kecil garis" data-cw="' + esc(l.id) + '" title="Copywriting media sosial">Kapsyen</button>' +
+          (l.bolehLulus && l.status === 'MENUNGGU' ? butangAksi('lulus', 'Lulus', 'oren', 'data-lulus="' + esc(l.id) + '"') : '') +
+          (l.bolehLulus && l.status !== 'DITOLAK' ? butangAksi('tolak', 'Tolak', 'bahaya', 'data-tolak="' + esc(l.id) + '"') : '') +
+          (l.bolehEdit ? butangAksi('edit', 'Edit', 'garis', 'data-edit="' + esc(l.id) + '"') : '') +
+          butangAksi('kapsyen', 'Kapsyen', 'garis', 'data-cw="' + esc(l.id) + '"') +
         '</div></td></tr>';
     }).join('') + '</tbody></table></div></div>';
   var kembali = opsyen.kembali || function () {};
@@ -1507,7 +1633,7 @@ PAPARAN.semak = {
         perubahan.map(function (x) {
           return '<tr><td><b>' + esc(x.nama_program) + '</b></td><td>' + esc(kodEntiti(x.entiti_id)) + '</td><td class="kecil">' + teksPerubahan(x) + '</td>' +
             '<td class="kecil">' + esc(x.dimohon_nama) + '<div style="color:var(--teks-2)">' + esc(x.dimohon_pada) + '</div></td>' +
-            '<td><div class="aksi-sel">' + (x.bolehLulus ? '<button class="butang kecil oren" data-lulus-p="' + esc(x.id) + '">Luluskan</button> <button class="butang kecil bahaya" data-tolak-p="' + esc(x.id) + '">Tolak</button>'
+            '<td><div class="aksi-sel">' + (x.bolehLulus ? butangAksi('lulus', 'Lulus', 'oren', 'data-lulus-p="' + esc(x.id) + '"') + butangAksi('tolak', 'Tolak', 'bahaya', 'data-tolak-p="' + esc(x.id) + '"')
               : '<span class="kecil" style="color:var(--teks-2)">Perlu penyemak lain</span>') + '</div></td></tr>';
         }).join('') + '</tbody></table></div></div>';
       $$('[data-lulus-p]', isi).forEach(function (b) {
@@ -1532,19 +1658,26 @@ PAPARAN.semak = {
 function editLaporan(l, kembali) {
   var d = modal('Edit laporan — ' + l.nama_program,
     (l.status === 'DITOLAK' ? '<p class="kecil" style="color:var(--merah)">Ditolak: ' + esc(l.sebab_tolak) + '. Selepas disimpan, laporan dihantar semula untuk semakan.</p>' : '') +
-    '<div class="baris-medan"><div class="medan"><label>Tarikh</label><input type="date" name="tarikh" max="' + KEADAAN.hariIni + '" value="' + esc(l.tarikh) + '"></div>' +
+    '<div class="baris-medan"><div class="medan"><label>Tarikh mula</label><input type="date" name="tarikh" max="' + KEADAAN.hariIni + '" value="' + esc(l.tarikh) + '"></div>' +
+    '<div class="medan"><label>Tarikh tamat</label><input type="date" name="tarikh_tamat" max="' + KEADAAN.hariIni + '" value="' + esc(l.tarikh_tamat) + '"><span class="bantu">Kosong = sehari</span></div>' +
     '<div class="medan"><label>Jumlah hadir</label><input type="number" min="0" name="jumlah_hadir" value="' + esc(l.jumlah_hadir) + '"></div>' +
     '<div class="medan"><label>AJK bertugas (entiti anda)</label><input type="number" min="0" name="ajk_pemilik" inputmode="numeric" placeholder="0" value="' + esc(l.ajk_pemilik) + '"></div>' +
     (l.jenis_item === 'KUANTITI' ? '<div class="medan"><label>Kuantiti</label><input type="number" step="any" name="kuantiti" value="' + esc(l.kuantiti) + '"></div>' : '') + '</div>' +
     (l.jenis_item === 'SIAP' ? '<label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" name="siap"' + (String(l.siap).toUpperCase() === 'TRUE' ? ' checked' : '') + '> Siap</label>' : '') +
     '<div class="medan"><label>Lokasi</label><input name="lokasi" value="' + esc(l.lokasi) + '"></div>' +
     '<div class="medan"><label>Catatan</label><textarea name="catatan" rows="3">' + esc(l.catatan) + '</textarea></div>' +
-    '<div class="medan"><label>Pautan gambar</label><input name="gambar_url" value="' + esc(l.gambar_url) + '"></div>' +
+    '<div class="medan"><label>Gambar &amp; pautan (satu setiap baris)</label><textarea name="gambar_url" rows="3">' + esc(l.gambar_url) + '</textarea>' +
+      '<span class="bantu">Padam baris untuk membuang gambar. Tambah gambar baharu di bawah — maksimum 4 gambar/pautan bagi setiap laporan.</span>' +
+      '<input type="file" accept="image/*" id="e-gambar" multiple></div>' +
     '<div class="medan"><label>Penyertaan rentas entiti</label><div id="e-serta"></div></div>',
     [{ label: 'Batal', kelas: 'garis' }, { label: 'Simpan', tindakan: function (d) {
       var data = nilaiBorang(d);
       data.penyertaan = bacaPenyertaan($('#e-serta', d));
-      return apiT('apiKemasLaporan', l.id, data, null).then(function () {
+      var fail = $('#e-gambar', d).files;
+      if (fail.length + senaraiPautanGambar(data.gambar_url).length > GAMBAR_MAKS) return Promise.reject(new Error('Maksimum ' + GAMBAR_MAKS + ' gambar/pautan bagi setiap laporan.'));
+      return kecilkanSemuaGambar(fail).then(function (g) {
+        return apiT('apiKemasLaporan', l.id, data, g.length ? g : null);
+      }).then(function () {
         toast('Laporan dikemas kini.'); segarkanMenunggu(); if (kembali) kembali();
       });
     } }]);
@@ -1611,11 +1744,11 @@ function lukisPelan(items) {
         '<td style="white-space:nowrap">' + lencanaWarna(i.warna, fmtPeratus(i.peratus)) +
           (i.sepatutnya ? '<div class="kecil">' + Math.round(i.dilaksana * 10) / 10 + ' / ' + Math.round(i.sepatutnya * 10) / 10 + '</div>' : '') + '</td>' +
         '<td>' + esc(i.pic_teks || '—') + '</td>' +
-        '<td style="white-space:nowrap">' +
-          (i.bolehHantar ? '<button class="butang kecil oren" data-lapor="' + esc(i.id) + '">Lapor</button> ' : '') +
-          (i.bolehUrus ? '<button class="butang kecil garis" data-ubah="' + esc(i.id) + '">Ubah</button>'
-            : i.bolehUbahTerlibat ? '<button class="butang kecil garis" data-terlibat-ubah="' + esc(i.id) + '">Jemputan</button>' : '') +
-        '</td></tr>';
+        '<td><div class="aksi-sel">' +
+          (i.bolehHantar ? butangAksi('lapor', 'Lapor', 'oren', 'data-lapor="' + esc(i.id) + '"') : '') +
+          (i.bolehUrus ? butangAksi('edit', 'Ubah', 'garis', 'data-ubah="' + esc(i.id) + '"')
+            : i.bolehUbahTerlibat ? butangAksi('jemputan', 'Jemputan', 'garis', 'data-terlibat-ubah="' + esc(i.id) + '"') : '') +
+        '</div></td></tr>';
     }).join('') + '</tbody></table></div></div>';
   var cari = function (id) { return items.filter(function (i) { return i.id === id; })[0]; };
   $$('[data-lapor]', isi).forEach(function (b) { b.onclick = function () { navigasi('hantar', { item_id: b.dataset.lapor }); }; });
@@ -1650,6 +1783,7 @@ function borangItem(it, prasetel) {
     '<div class="baris-medan">' +
       '<div class="medan"><label>Tarikh mula</label><input type="date" name="tarikh_mula" value="' + esc(it.tarikh_mula) + '"><span class="bantu">Kosong = ikut tarikh mula sistem</span></div>' +
       '<div class="medan" data-jenis="SEKALI SIAP KUANTITI"><label>Tarikh sasaran</label><input type="date" name="tarikh_sasaran" value="' + esc(it.tarikh_sasaran) + '"></div>' +
+      '<div class="medan"><label>Tarikh tamat</label><input type="date" name="tarikh_tamat" value="' + esc(it.tarikh_tamat) + '"><span class="bantu">Sekali: hari terakhir program berbilang hari. Berulang: bila program berhenti. Kosong = tiada.</span></div>' +
       '<div class="medan"><label>Sasaran peserta (pilihan)</label><input type="number" min="0" name="target_peserta" value="' + esc(it.target_peserta) + '"><span class="bantu">Merit peserta dikira berbanding sasaran ini.</span></div>' +
       '<div class="medan"><label>Sasaran AJK bertugas (pilihan)</label><input type="number" min="0" name="sasaran_ajk" value="' + esc(it.sasaran_ajk) + '"><span class="bantu">Merit AJK bertugas dikira berbanding sasaran ini.</span></div>' +
     '</div>' +
@@ -1757,8 +1891,8 @@ function adminPengguna(isi, status) {
           (u.bendera ? '<div class="kecil" style="color:#9A5F00">' + esc(u.bendera) + '</div>' : '') + '</td>' +
           '<td>' + esc(u.emel || '—') + '</td><td>' + esc(kodEntiti(u.entiti_id)) + '</td><td><span class="tag' + (u.peranan === 'ADMIN_PENUH' ? ' navy' : '') + '">' + esc(labelPeranan(u.peranan)) + '</span></td>' +
           '<td style="white-space:nowrap">' + (bolehUbahPengguna(u) ?
-            (status === 'MENUNGGU' ? '<button class="butang kecil oren" data-lulus="' + esc(u.id) + '">Semak &amp; lulus</button> ' : '') +
-            '<button class="butang kecil garis" data-ubah="' + esc(u.id) + '">Ubah</button>'
+            '<div class="aksi-sel">' + (status === 'MENUNGGU' ? butangAksi('lulus', 'Semak & lulus', 'oren', 'data-lulus="' + esc(u.id) + '"') : '') +
+            butangAksi('edit', 'Ubah', 'garis', 'data-ubah="' + esc(u.id) + '"') + '</div>'
             : '<span class="kecil" style="color:var(--teks-2)">Admin Penuh sahaja</span>') + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<div class="kosong">Tiada pengguna berstatus ' + label[status].toLowerCase() + '.</div>') + '</div>';
     $$('.suis button', isi).forEach(function (b) { b.onclick = function () { navigasi('admin', { tab: 'pengguna', status: b.dataset.s }); }; });
@@ -1815,7 +1949,7 @@ function adminEntiti(isi) {
     '<p class="kecil" style="color:var(--teks-2);margin-top:0">Semua UKJ dan Lajnah/Jabatan ialah entiti di bawah DPPG dengan peraturan KPI yang sama.</p><ul class="senarai">' +
     KEADAAN.entiti.map(function (e) {
       return '<li><div class="isi"><div class="tajuk">' + esc(e.kod) + ' <span class="tag">' + esc(e.jenis === 'UKJ' ? 'UKJ' : 'Lajnah/Jabatan') + '</span>' + (String(e.aktif).toUpperCase() === 'FALSE' ? ' <span class="tag">Tidak aktif</span>' : '') + '</div><div class="kecil">' + esc(e.nama) + '</div></div>' +
-        '<button class="butang kecil garis" data-ue="' + esc(e.id) + '">Ubah</button></li>';
+        butangAksi('edit', 'Ubah', 'garis', 'data-ue="' + esc(e.id) + '"') + '</li>';
     }).join('') + '</ul></div>';
   $('#e-tambah').onclick = function () { borangEntiti(null); };
   $$('[data-ue]', isi).forEach(function (b) { b.onclick = function () { borangEntiti(entitiIkutId(b.dataset.ue)); }; });
